@@ -1,0 +1,17 @@
+OpamiBench
+Copyright 2026 Precious Episode LDA, trading as Opami
+
+The text chunking in opamibench/systems.py (chunks) follows the runner of
+PII Arena, Copyright (c) 2026 Quakeer444, MIT License.
+
+The counting rule `arena` in opamibench/public.py (span normalisation and
+character counting) is a port of benchmark/score.py of PII Arena, Copyright (c)
+2026 Quakeer444, MIT License.
+
+The models and services this benchmark can call keep their own licences and
+terms. opamibench downloads models from Hugging Face at the pinned revisions in
+opamibench/systems.json and does not redistribute them.
+
+The four public test sets (PII Arena English and multilingual by Quakeer444, REDACT by guneeshv on Hugging Face, Tonic PrivacyBench v2.5 by Tonic.ai) keep their makers' licences and terms and are not redistributed here. predictions/public/ holds only character offsets and document ids of tool outputs.
+
+Court judgment texts: (c) ECHR-CEDH, HUDOC (https://hudoc.echr.coe.int). Not redistributed; `fetch-court` downloads them.

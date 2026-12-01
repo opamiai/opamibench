@@ -1,0 +1,21 @@
+The data in data/ (except ai4p128, see below), the results in
+results/ and the predictions in predictions/ are licensed under the Creative
+Commons Attribution 4.0 International licence (CC BY 4.0).
+
+Copyright 2026 Precious Episode LDA, trading as Opami.
+
+Credit: "OpamiBench, Opami (https://github.com/opamiai/opamibench)".
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The judgment texts of data/echr_judgments_120.jsonl and data/legal128.jsonl are
+not in this repository. They are (c) ECHR-CEDH, from judgments of the European
+Court of Human Rights on HUDOC (https://hudoc.echr.coe.int), fetched by the
+reader with `python -m opamibench fetch-court`. Reuse follows the Court's
+terms. Our labels, text lengths, checksums and locators in those files are
+covered by CC BY 4.0 as above.
+
+The texts and labels in data/ai4p128.jsonl are a sample of AI4Privacy
+pii-masking-micro-100k (https://huggingface.co/datasets/ai4privacy/pii-masking-micro-100k),
+Copyright 2026 Ai Suisse SA, licensed under CC BY 4.0. Credit "Ai4Privacy / Ai
+Suisse SA". We selected 128 rows and changed their format. The texts and label offsets are unchanged.

@@ -1,0 +1,390 @@
+"""The four public test sets: registry, loaders and counting rules.
+
+The repository holds no copy of these sets. A reader downloads each one from
+its maker into one folder, with one subfolder per maker (`pii-arena`, `redact`,
+`tonic-privacybench`), and passes that folder as `--data`:
+
+  python -m opamibench run <system> --public <set-id> --data <dir> -o runs/<system>-<set-id>.jsonl
+  python -m opamibench score --public <set-id> --data <dir> runs/*.jsonl
+
+score.py is not used for these sets. Each set is counted with the rule its
+published figures used:
+
+- `redact`: a gold span is fully hidden when it lies inside one merged mask
+  span (the OpamiBench rule). Precision counts merged mask spans: those that
+  overlap any gold span, over all merged mask spans.
+- `alnum`: a gold span is fully hidden when every alphanumeric character in it
+  is masked; spaces and punctuation inside the span do not count. No precision.
+- `arena`: PII Arena's span normalisation, then every character of the gold
+  span must be masked. Precision counts characters.
+
+Types are ignored. Documents a system skipped are left out and counted, never
+scored as empty, as in score.py.
+"""
+import csv
+import hashlib
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from .score import intervals, overlap, union
+
+README_STEP = 'see "Run the public test sets" in README.md'
+FIELDS = ('n_docs', 'gold_spans', 'fully_hidden', 'any_overlap', 'prec_hit', 'prec_total')
+PRECISION_KIND = {'arena': 'characters', 'redact': 'mask spans', 'alnum': None}
+GROUPS = ('all', 'en', 'other')
+
+
+def _not_built(folder, set_id):
+    raise NotImplementedError('loader not built yet')
+
+
+ARENA_SHA256 = {  # bench_sha256 of each part's bench.csv, from datasets/catalog.json at the pinned commit
+    'nemotron-pii': 'cb0d0271e59249dd530bef9e681626fb1ee90cce326247d5b7bbc42b371e01dc',
+    'ameau01': '8886698794f8444191abbbeaf8501d6860c9ca0b059aa87c3cd784d48d5fb167',
+    'kiji-en': 'f6bbae4ca5327b7fc57a7db1a0f848432900cda68856cc92d5e95aa3be985bf9',
+    'privy': '1d260f2afd12a906091c86aebef5dbaf4bca336e4d66cfb330b7cc3eb2b35035',
+    'tonicai': '11db4676fe1b48fd00da2d6c89f2c7b74be4c526219abbce635234bc38692056',
+    'nym-en': '08361ff1a0d4380a89f37045b041d3e604ebc61d7ebb287ae0cf17b595d48c66',
+    'dialogpii-en': '08ee021a437cbdb6e2556de2dad686e5249eb9e670c9332d66199d3bde484aba',
+    'kiji-multi': '2223b43dc4894e36e7a0f2a40e892596067644c5bfd7294f23deb32ce179a1f9',
+    'nym-multi': '667ecddc72c43b3dc9333542652fcedfeb2eed93fb9087beadb1113a079dd50c',
+    'dialogpii-multi': 'e6d0fe27b8b70046ded9edb3ff3492aaefff80fca71cf8af57f3f8f8dce5f2c6',
+    'redact-multi': '8f2029fadbbc299edd3df78588c11b297059eb8cf854464faa8a476f977d129e',
+}
+_KIJI_LANG = {'Spanish': 'es', 'French': 'fr', 'German': 'de', 'Dutch': 'nl', 'Danish': 'da'}
+_REDACT_LANG = {'EN': 'en', 'ES': 'es', 'FR': 'fr', 'FR_CA': 'fr', 'PT_BR': 'pt', 'PT_EU': 'pt'}
+
+
+def arena_lang(part, row):
+    """The language code the published run passed to each tool for one Arena row."""
+    domain = row['domain']
+    if part.endswith('-en') or part in ('nemotron-pii', 'ameau01', 'privy', 'tonicai'):
+        return 'en'
+    if part == 'kiji-multi':
+        return _KIJI_LANG[domain]
+    if part == 'nym-multi':
+        return domain.lower() if domain != '?' else '?'
+    if part == 'dialogpii-multi':
+        code = row['id'].split('-')[1]
+        return {'SP': 'es'}.get(code, code.lower())
+    if part == 'redact-multi':
+        return _REDACT_LANG.get(domain, domain.lower())
+    raise KeyError(part)
+
+
+def arena_loader(folder, set_id):
+    """Rows of the Arena workspace a reader builds with Arena's own prep: <folder>/BENCH/<part>/bench.csv.
+
+    Columns id, domain, text, entities (a JSON list of {start, end, type} in code points). Every gold span is kept.
+    The document id is <part>:<csv id>.
+    """
+    csv.field_size_limit(1 << 30)
+    for part, expected in PUBLIC_SETS[set_id]['parts'].items():
+        path = folder / 'BENCH' / part / 'bench.csv'
+        n = 0
+        with open(path, newline='', encoding='utf-8') as f:
+            for row in csv.DictReader(f):
+                n += 1
+                gold = [{'start': e['start'], 'end': e['end'], 'type': e['type']} for e in json.loads(row['entities'])]
+                yield {'id': f"{part}:{row['id']}", 'part': part, 'lang': arena_lang(part, row),
+                       'text': row['text'], 'gold': gold}
+        if n != expected:
+            print(f'warning: {path} has {n} rows, the published run had {expected}', file=sys.stderr)
+
+
+def load_redact(folder, set_id):
+    """REDACT's pii_benchmark_sample1000.json: a JSON list of records.
+
+    record_id is not unique, so a record's id is its position in the list
+    (`sample1000:0000`). Gold entities without a start are dropped.
+    """
+    data = json.loads((folder / 'pii_benchmark_sample1000.json').read_text(encoding='utf-8'))
+    records = data if isinstance(data, list) else data['records']
+    for i, rec in enumerate(records):
+        code = rec['axes']['language']
+        yield {'id': f'sample1000:{i:04d}', 'part': 'sample1000', 'lang': _REDACT_LANG.get(code, code.lower()),
+               'text': rec['text'],
+               'gold': [{'start': e['start'], 'end': e['end'], 'type': e.get('entity_type')}
+                        for e in rec['entities'] if e.get('start') is not None]}
+
+
+def load_tonic(folder, set_id):
+    """Tonic PrivacyBench: every line of each human_annotations/*.jsonl file is one document.
+
+    All 12 files hold documents (the `*_documents` files are separate sets of
+    longer texts, not copies of their twins). Id: `<file stem>:<line from 1>`.
+    Gold: every entry of `ground_truth_spans`, none dropped or merged.
+    """
+    for rel in PUBLIC_SETS[set_id]['files']:
+        path = folder / rel
+        with open(path, encoding='utf-8') as f:
+            for n, line in enumerate(f, 1):
+                row = json.loads(line)
+                yield {'id': f'{path.stem}:{n}', 'part': path.stem, 'lang': 'en', 'text': row['text'],
+                       'gold': [{'start': g['start'], 'end': g['end'], 'type': g['label']}
+                                for g in row['ground_truth_spans']]}
+
+
+ARENA = {
+    'maker': 'PII Arena (Quakeer444), MIT License',
+    'url': 'https://github.com/Quakeer444/pii-arena',
+    'revision': '1aa2c3f52d5bdf05f600a7843ffc230fd87badcb',
+    'access': 'clone PII Arena at the pinned commit and build each part with its own prep scripts',
+    'rule': 'arena',
+    'folder': 'pii-arena',
+}
+
+
+def arena_files(parts):
+    return {f'BENCH/{p}/bench.csv': ARENA_SHA256[p] for p in parts}
+
+
+# Each entry: name, maker, url, revision, access (the download step), rule, folder
+# (subfolder of --data), files ({path inside folder: pinned sha256, or None where
+# no pin exists}), parts ({part: rows}), rows (total) and loader(folder, set_id),
+# which yields documents {id, part, lang, text, gold: [{start, end, type}]}.
+PUBLIC_SETS = {
+    'pii-arena-en': {
+        **ARENA, 'name': 'PII Arena English',
+        'files': arena_files(['nemotron-pii', 'ameau01', 'kiji-en', 'privy', 'tonicai', 'nym-en', 'dialogpii-en']),
+        'parts': {'nemotron-pii': 1491, 'ameau01': 1452, 'kiji-en': 1000, 'privy': 1500, 'tonicai': 1500,
+                  'nym-en': 734, 'dialogpii-en': 147},
+        'rows': 7824,
+        'loader': arena_loader,
+    },
+    'pii-arena-multi': {
+        **ARENA, 'name': 'PII Arena multilingual',
+        'access': ARENA['access'] + '; the redact-multi part needs REDACT access on Hugging Face first',
+        'files': arena_files(['kiji-multi', 'nym-multi', 'dialogpii-multi', 'redact-multi']),
+        'parts': {'kiji-multi': 1000, 'nym-multi': 1500, 'dialogpii-multi': 500, 'redact-multi': 1000},
+        'rows': 4000,
+        'loader': arena_loader,
+    },
+    'redact': {
+        'name': 'REDACT',
+        'maker': 'REDACT PII Benchmark (guneeshv), Hugging Face',
+        'url': 'https://huggingface.co/datasets/guneeshv/REDACT-PII-Benchmark',
+        'revision': '1d7fef611cbaad42ba19666e7d7238ed45b264dd',
+        'access': 'request access on the Hugging Face dataset page and accept its terms, then download the pinned revision',
+        'rule': 'redact',
+        'folder': 'redact',
+        'files': {'pii_benchmark_sample1000.json': '754f562ce9c3c5b7b663f1ba6127c38a31d93f5631d38364341cb727936234c6'},
+        'parts': {'sample1000': 1000},
+        'rows': 1000,
+        'loader': load_redact,
+    },
+    'tonic-privacybench': {
+        'name': 'Tonic PrivacyBench v2.5',
+        'maker': 'Tonic.ai, Hugging Face',
+        'url': 'https://huggingface.co/datasets/TonicAI/Privacy-Bench',
+        'revision': 'a79d9e80c5ee68f5dd79da8452e5eb1e1ba97a1e',
+        'access': 'download the pinned revision from Hugging Face; the 12 files under human_annotations/ are used',
+        'rule': 'alnum',
+        'folder': 'tonic-privacybench',
+        'files': {
+            'human_annotations/daniel_lincoln_financial_group.jsonl': '636edc46282ad825befd08d3ba8af349ff83fdca40092a04be59f94afdadd766',
+            'human_annotations/daniel_lincoln_financial_group_documents.jsonl': 'a8772aa95ea111151ceec477115ea600ed5a236ff2a403a26d44374a23842c45',
+            'human_annotations/isabella_chipotle.jsonl': '6cb23493a26dcda01c480d883d8ab412e3fdee91e9b8e664f62e38231dd7e1f0',
+            'human_annotations/isabella_chipotle_documents.jsonl': '0ce636c418a2d0460bc8963a9a4626f120a234d41abac5f2c7e3c6cbc45d800d',
+            'human_annotations/megan_donovan_eli_lilly.jsonl': 'b556e3eb6fbf13a529e4e814ad4feffa78b641ffc734dfe3b42f242cf5bab814',
+            'human_annotations/megan_donovan_eli_lilly_documents.jsonl': 'b581f7ac665738c71f7d7a5fc5fc4162f71f2232bdfecc0c6e736b82132e19b5',
+            'human_annotations/morgan_morgan_stanley.jsonl': '2ed6f67b8c61bb9d4f7f302d00f3f688b0d59dc5dcf6b223d56fe194e8f6e956',
+            'human_annotations/morgan_morgan_stanley_documents.jsonl': 'a7457fba729b05a3bdc27f3eb51acb0684debc2d13fdb0ce0bbe298e9310c870',
+            'human_annotations/nora_caterpillar.jsonl': 'e8675c0e8701adf1c85be5ca445bf5e8081d459705244cd7668db14a7598f359',
+            'human_annotations/nora_caterpillar_documents.jsonl': '3b924b3fbca60f9251db76023a6b45e302fa455592f70e7f4c073403dc7b649a',
+            'human_annotations/renee_tyson_foods.jsonl': '976552b51eaef7399a62e724f13cf922970f47904965ef1fe016723b912460b3',
+            'human_annotations/renee_tyson_foods_documents.jsonl': 'e05624d45f538234211aebb699215c54c62d8279fc0854873f05dbcac19435c0',
+        },
+        'parts': {
+            'daniel_lincoln_financial_group': 876,
+            'daniel_lincoln_financial_group_documents': 116,
+            'isabella_chipotle': 759,
+            'isabella_chipotle_documents': 109,
+            'megan_donovan_eli_lilly': 945,
+            'megan_donovan_eli_lilly_documents': 88,
+            'morgan_morgan_stanley': 933,
+            'morgan_morgan_stanley_documents': 125,
+            'nora_caterpillar': 814,
+            'nora_caterpillar_documents': 115,
+            'renee_tyson_foods': 871,
+            'renee_tyson_foods_documents': 103,
+        },
+        'rows': 5854,
+        'loader': load_tonic,
+    },
+}
+
+
+class PublicDocs(dict):
+    """{(set, id): doc}, plus data_matches_published: False when a pinned file differs."""
+    data_matches_published = True
+
+
+def sha256_check(path, expected):
+    """True when the file's sha256 is `expected`; otherwise one warning line on stderr and False."""
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            h.update(block)
+    if h.hexdigest() == expected.lower():
+        return True
+    print(f'warning: {path} differs from the file of the published run (sha256 {h.hexdigest()}, '
+          f'expected {expected}); scores may not match the published figures', file=sys.stderr)
+    return False
+
+
+def missing(set_id, path):
+    """The SystemExit for a data file or folder that is not there."""
+    spec = PUBLIC_SETS[set_id]
+    return SystemExit(f"{set_id}: {path} not found. Download {spec['name']} from {spec['url']} "
+                      f"({spec['access']}) into {spec['folder']}/ under --data; {README_STEP}.")
+
+
+def load_public(set_id, data_dir):
+    """Documents of one public set from the reader's download, in the shape of score.load_data."""
+    if set_id not in PUBLIC_SETS:
+        raise ValueError(f'unknown public set {set_id!r}; known: {", ".join(PUBLIC_SETS)}')
+    spec = PUBLIC_SETS[set_id]
+    folder = Path(data_dir) / spec['folder']
+    if not folder.is_dir():
+        raise missing(set_id, folder)
+    docs = PublicDocs()
+    for rel, expected in spec['files'].items():
+        path = folder / rel
+        if not path.is_file():
+            raise missing(set_id, path)
+        if expected and not sha256_check(path, expected):
+            docs.data_matches_published = False
+    for d in spec['loader'](folder, set_id):
+        doc = {**d, 'set': set_id}
+        doc.setdefault('complete_labels', True)
+        doc.setdefault('clean_control', False)
+        key = (set_id, doc['id'])
+        if key in docs:
+            raise ValueError(f'{set_id}: duplicate document id {doc["id"]!r}')
+        docs[key] = doc
+    return docs
+
+
+def _gold(g):
+    if isinstance(g, dict):
+        return (g['start'], g['end']), g.get('type')
+    return tuple(g[:2]), None
+
+
+_WORD = re.compile(r'\w+')
+
+
+def arena_norm(text, spans):
+    """PII Arena's `norm` (benchmark/score.py): trim whitespace, widen to whole \\w+ words, merge same-label spans
+    that are at most 1 apart. spans: [(start, end, label)] within the text. Returns [(start, end, label)]."""
+    words = [m.span() for m in _WORD.finditer(text)]
+    out = []
+    for a, b, label in spans:
+        while a < b and text[a].isspace():
+            a += 1
+        while b > a and text[b - 1].isspace():
+            b -= 1
+        if a >= b:
+            continue
+        for wa, wb in words:
+            if wa < b and wb > a:
+                a, b = min(a, wa), max(b, wb)
+        out.append([a, b, label])
+    out.sort()
+    merged = []
+    for a, b, label in out:
+        if merged and label == merged[-1][2] and a - merged[-1][1] <= 1:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b, label])
+    return [tuple(x) for x in merged]
+
+
+def _count_arena(text, gold, spans):
+    """Arena counting: normalise both sides (predictions untyped, so one label), then count characters."""
+    gs = arena_norm(text, [(a, b, t) for (a, b), t in gold])
+    ps = arena_norm(text, [(a, b, None) for a, b in spans])
+    pc = {i for a, b, _ in ps for i in range(a, b)}
+    gc = {i for a, b, _ in gs for i in range(a, b)}
+    tp = len(gc & pc)
+    return Counter(n_docs=1, gold_spans=len(gs),
+                   fully_hidden=sum(all(i in pc for i in range(a, b)) for a, b, _ in gs),
+                   any_overlap=sum(any(i in pc for i in range(a, b)) for a, b, _ in gs),
+                   prec_hit=tp, prec_total=len(pc))
+
+
+def count_public(rule, text, gold, spans):
+    """Counts for one document. gold: [{start, end, type}] or [(start, end)]; spans: predicted [(start, end)].
+
+    Raises ValueError for a span outside the text, as score.py does.
+    """
+    n = len(text)
+    pairs = [_gold(g) for g in gold]
+    mentions = intervals([p for p, _ in pairs], n)
+    masked = union(intervals(spans, n))
+    if rule == 'arena':
+        return _count_arena(text, pairs, [tuple(sp) for sp in spans])
+    if rule == 'redact':
+        hidden = sum(any(a <= s and e <= b for a, b in masked) for s, e in mentions)
+        prec_hit = sum(any(max(a, s) < min(b, e) for s, e in mentions) for a, b in masked)
+        prec_total = len(masked)
+    elif rule == 'alnum':
+        # A gold span with no letter or digit has nothing to check, so it counts as fully hidden
+        # (all() of nothing), as in the internal code; it still counts as a gold span.
+        on = bytearray(n)
+        for a, b in masked:
+            on[a:b] = b'\x01' * (b - a)
+        hidden = sum(all(on[i] for i in range(s, e) if text[i].isalnum()) for s, e in mentions)
+        prec_hit = prec_total = 0
+    else:
+        raise ValueError(f'unknown counting rule {rule!r}')
+    return Counter(n_docs=1, gold_spans=len(mentions), fully_hidden=hidden,
+                   any_overlap=sum(overlap([m], masked) > 0 for m in mentions),
+                   prec_hit=prec_hit, prec_total=prec_total)
+
+
+def _row(set_id, group, part, c, expected, skipped):
+    ratio = lambda a, b: a / b if b else None
+    kind = PRECISION_KIND[PUBLIC_SETS[set_id]['rule']]
+    return {'set': set_id, 'part': part, 'language_group': group, 'n_docs': c['n_docs'], 'expected_docs': expected,
+            'status': 'complete' if not skipped else 'partial',
+            'fully_hidden_share': ratio(c['fully_hidden'], c['gold_spans']),
+            'any_overlap_found_share': ratio(c['any_overlap'], c['gold_spans']),
+            'precision': ratio(c['prec_hit'], c['prec_total']) if kind else None,
+            'precision_kind': kind, 'counts': {k: c[k] for k in FIELDS}}
+
+
+def score_public(preds, docs):
+    """Rows per set and language group (all / en / other), then per part (language group all).
+
+    A row is "complete" only when every document in it has a prediction.
+    """
+    unknown = set(preds) - set(docs)
+    if unknown:
+        raise ValueError(f'{len(unknown)} predictions match no document, e.g. {sorted(unknown)[0]}')
+    present = {s for s, _ in preds}
+    counts, expected, skipped = defaultdict(Counter), Counter(), Counter()
+    for key, doc in docs.items():
+        if key[0] not in present:
+            continue
+        name = doc['set']
+        groups = [(name, 'all', None), (name, 'en' if doc['lang'] == 'en' else 'other', None)]
+        if doc.get('part') is not None:
+            groups.append((name, 'all', doc['part']))
+        for g in groups:
+            expected[g] += 1
+        p = preds.get(key)
+        if p is None or 'spans' not in p:
+            for g in groups:
+                skipped[g] += 1
+            continue
+        c = count_public(PUBLIC_SETS[name]['rule'], doc['text'], doc['gold'], [tuple(s[:2]) for s in p['spans']])
+        for g in groups:
+            counts[g] += c
+    order = lambda g: (g[0], g[2] is not None, g[2] or '', GROUPS.index(g[1]))
+    return [_row(s, group, part, counts[(s, group, part)], expected[(s, group, part)], skipped[(s, group, part)])
+            for s, group, part in sorted(expected, key=order)]

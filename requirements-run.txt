@@ -1,0 +1,12 @@
+# Library versions of the published run (November 2026), CPU.
+# Open models, "arena" profile (urchade, nuner, knowledgator, fastino, bardsai, superclinical):
+#   torch 2.11.0, transformers 4.57.6, tokenizers 0.22.2, huggingface-hub 0.36.2,
+#   gliner 0.2.28, gliner2 2.0.0, optimum 2.1.0, optimum-onnx 0.1.0, onnxruntime 1.29.0
+# Open models, "v8b" profile (pplx, openmed):
+#   transformers 5.16.1, huggingface-hub 1.33.0
+# OpenAI Privacy Filter: opf 0.1.0 (git commit f7f00ca7fb869683eb732c010299d901457f19c3),
+#   torch 2.11.0, safetensors 0.8.0, tiktoken 0.12.0, 8 CPU threads
+# Presidio: presidio-analyzer 2.2.366, presidio-anonymizer 2.2.366, spacy 3.8.18,
+#   en_core_web_lg, es_core_news_lg, fr_core_news_lg, pt_core_news_lg, xx_ent_wiki_sm 3.8.0
+# Cloud services: Google DLP v2 (content:inspect), Azure AI Language 2024-11-01 with
+#   model 2026-05-01, AWS Comprehend DetectPiiEntities, AWS Bedrock ApplyGuardrail, us-east-1

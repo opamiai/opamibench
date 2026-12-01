@@ -1,0 +1,612 @@
+{
+  "results": {
+    "pii-arena-en": {
+      "opami-protect": {
+        "fully_hidden": 97.72,
+        "precision": 52.89,
+        "precision_kind": "characters",
+        "run_date": "2026-11-15/2026-11-16",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/opami-protect.jsonl",
+        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from."
+      },
+      "aws-bedrock-guardrails": {
+        "fully_hidden": 73.0,
+        "precision": 88.15,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": false,
+        "raw_outputs": "predictions/public/pii-arena-en/aws-bedrock-guardrails.jsonl",
+        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from."
+      },
+      "aws-comprehend": {
+        "fully_hidden": 79.01,
+        "precision": 81.58,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/aws-comprehend.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "google-dlp": {
+        "fully_hidden": 78.49,
+        "precision": 71.45,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/google-dlp.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "presidio": {
+        "fully_hidden": 63.12,
+        "precision": 65.03,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/presidio.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "openai-privacy-filter": {
+        "fully_hidden": 70.38,
+        "precision": 67.9,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/openai-privacy-filter.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "fastino": {
+        "fully_hidden": 94.06,
+        "precision": 64.25,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/fastino.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "pplx": {
+        "fully_hidden": 87.25,
+        "precision": 70.9,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/pplx.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "nuner": {
+        "fully_hidden": 92.44,
+        "precision": 56.71,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/nuner.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "bardsai": {
+        "fully_hidden": 83.47,
+        "precision": 72.67,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/bardsai.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "urchade": {
+        "fully_hidden": 76.02,
+        "precision": 48.62,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/urchade.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "nvidia-gliner-pii": {
+        "fully_hidden": 92.54,
+        "precision": 64.54,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": false,
+        "raw_outputs": "predictions/public/pii-arena-en/nvidia-gliner-pii.jsonl",
+        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from."
+      },
+      "knowledgator": {
+        "fully_hidden": 75.57,
+        "precision": 71.74,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/knowledgator.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "openmed": {
+        "fully_hidden": 72.81,
+        "precision": 74.13,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/openmed.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "superclinical": {
+        "fully_hidden": 88.69,
+        "precision": 76.27,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/superclinical.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      }
+    },
+    "pii-arena-multi": {
+      "opami-protect": {
+        "fully_hidden": 94.88,
+        "precision": 49.84,
+        "precision_kind": "characters",
+        "run_date": "2026-11-15/2026-11-16",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/opami-protect.jsonl",
+        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from."
+      },
+      "aws-bedrock-guardrails": {
+        "fully_hidden": 66.37,
+        "precision": 85.82,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": false,
+        "raw_outputs": "predictions/public/pii-arena-multi/aws-bedrock-guardrails.jsonl",
+        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from."
+      },
+      "aws-comprehend": {
+        "fully_hidden": 76.71,
+        "precision": 68.14,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/aws-comprehend.jsonl",
+        "note": "Documents outside English and Spanish are marked skipped in the raw output and left out of the figure. The raw output is the exact set of spans this figure was scored from."
+      },
+      "google-dlp": {
+        "fully_hidden": 66.98,
+        "precision": 60.41,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/google-dlp.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "presidio": {
+        "fully_hidden": 50.87,
+        "precision": 53.1,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/presidio.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "openai-privacy-filter": {
+        "fully_hidden": 61.93,
+        "precision": 61.98,
+        "precision_kind": "characters",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/openai-privacy-filter.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "fastino": {
+        "fully_hidden": 87.06,
+        "precision": 52.07,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/fastino.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "pplx": {
+        "fully_hidden": 85.27,
+        "precision": 71.09,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/pplx.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "nuner": {
+        "fully_hidden": 87.8,
+        "precision": 41.08,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/nuner.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "bardsai": {
+        "fully_hidden": 86.02,
+        "precision": 74.9,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/bardsai.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "urchade": {
+        "fully_hidden": 82.96,
+        "precision": 43.48,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/urchade.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "nvidia-gliner-pii": {
+        "fully_hidden": 82.85,
+        "precision": 51.26,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": false,
+        "raw_outputs": "predictions/public/pii-arena-multi/nvidia-gliner-pii.jsonl",
+        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from."
+      },
+      "knowledgator": {
+        "fully_hidden": 66.49,
+        "precision": 66.46,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/knowledgator.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "openmed": {
+        "fully_hidden": 57.49,
+        "precision": 70.73,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/openmed.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "superclinical": {
+        "fully_hidden": 72.96,
+        "precision": 65.56,
+        "precision_kind": "characters",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/superclinical.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      }
+    },
+    "redact": {
+      "opami-protect": {
+        "fully_hidden": 95.11,
+        "precision": 47.93,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-15/2026-11-16",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/opami-protect.jsonl",
+        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from."
+      },
+      "aws-bedrock-guardrails": {
+        "fully_hidden": 61.07,
+        "precision": 83.98,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": false,
+        "raw_outputs": "predictions/public/redact/aws-bedrock-guardrails.jsonl",
+        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from."
+      },
+      "aws-comprehend": {
+        "fully_hidden": 69.36,
+        "precision": 55.35,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/aws-comprehend.jsonl",
+        "note": "Documents outside English and Spanish are marked skipped in the raw output and left out of the figure. The raw output is the exact set of spans this figure was scored from."
+      },
+      "google-dlp": {
+        "fully_hidden": 68.23,
+        "precision": 53.22,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/google-dlp.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "presidio": {
+        "fully_hidden": 49.98,
+        "precision": 48.79,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/presidio.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "openai-privacy-filter": {
+        "fully_hidden": 68.3,
+        "precision": 71.03,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/openai-privacy-filter.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "fastino": {
+        "fully_hidden": 83.78,
+        "precision": 52.57,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/fastino.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "pplx": {
+        "fully_hidden": 85.07,
+        "precision": null,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/pplx.jsonl",
+        "note": "No precision was published for this tool on this set. The raw output is the exact set of spans this figure was scored from."
+      },
+      "nuner": {
+        "fully_hidden": 59.4,
+        "precision": 42.53,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/nuner.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "bardsai": {
+        "fully_hidden": 77.84,
+        "precision": 68.84,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/bardsai.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "urchade": {
+        "fully_hidden": 87.2,
+        "precision": 42.52,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/urchade.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "nvidia-gliner-pii": {
+        "fully_hidden": 68.42,
+        "precision": null,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": false,
+        "raw_outputs": "predictions/public/redact/nvidia-gliner-pii.jsonl",
+        "note": "No precision was published for this tool on this set. No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from."
+      },
+      "knowledgator": {
+        "fully_hidden": 57.66,
+        "precision": 71.85,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/knowledgator.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "openmed": {
+        "fully_hidden": 44.18,
+        "precision": 65.83,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/openmed.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "superclinical": {
+        "fully_hidden": 60.6,
+        "precision": 61.19,
+        "precision_kind": "mask spans",
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/superclinical.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      }
+    },
+    "tonic-privacybench": {
+      "opami-protect": {
+        "fully_hidden": 98.25,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-15/2026-11-16",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/opami-protect.jsonl",
+        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from."
+      },
+      "aws-bedrock-guardrails": {
+        "fully_hidden": 72.27,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": false,
+        "raw_outputs": "predictions/public/tonic-privacybench/aws-bedrock-guardrails.jsonl",
+        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from."
+      },
+      "aws-comprehend": {
+        "fully_hidden": 74.15,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/aws-comprehend.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "google-dlp": {
+        "fully_hidden": 78.92,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/google-dlp.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "presidio": {
+        "fully_hidden": 70.68,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/presidio.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "openai-privacy-filter": {
+        "fully_hidden": 66.93,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-01/2026-11-13",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/openai-privacy-filter.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "fastino": {
+        "fully_hidden": 96.47,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/fastino.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "pplx": {
+        "fully_hidden": 76.23,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/pplx.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "nuner": {
+        "fully_hidden": 70.66,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/nuner.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "bardsai": {
+        "fully_hidden": 81.51,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/bardsai.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "urchade": {
+        "fully_hidden": 50.03,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/urchade.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "nvidia-gliner-pii": {
+        "fully_hidden": 90.35,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": false,
+        "raw_outputs": "predictions/public/tonic-privacybench/nvidia-gliner-pii.jsonl",
+        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from."
+      },
+      "knowledgator": {
+        "fully_hidden": 60.3,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/knowledgator.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "openmed": {
+        "fully_hidden": 63.55,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/openmed.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "superclinical": {
+        "fully_hidden": 75.97,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-11-03",
+        "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/superclinical.jsonl",
+        "note": "The raw output is the exact set of spans this figure was scored from."
+      }
+    }
+  }
+}

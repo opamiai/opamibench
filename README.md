@@ -1,0 +1,310 @@
+<h1><img src="assets/opamibench-logo.png" alt="OpamiBench" width="360"></h1>
+
+How much private and sensitive data does a redaction tool miss? OpamiBench lets you count it yourself.
+
+The official OpamiBench website, with the results, the method and the data: **[bench.opami.ai](https://bench.opami.ai)**.
+
+This repository holds the test data, the scorer, the settings of each tool we ran, and the raw output of every run. Clone it and you can score our published run on your laptop in about ten seconds, and the court sets score without their texts. You can also run any tool again, ours included, and see whether you get our numbers.
+
+We built OpamiBench to test Opami Protect, our own privacy model. Opami Protect does not catch everything. On this data it misses 8.3% of the private details, and the other tools we ran miss between 31.9% and 69.1%. Check us.
+
+## The results
+
+OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. Each tool read the same documents. We ran them in November 2026.
+
+| System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
+|---|---:|---:|---:|---:|
+| Opami Protect (protect-v1) | 91.7% | 96.6% | 81.4% | 45.6 |
+| Fastino GLiNER2-PII | 68.1% | 74.5% | 56.6% | 113.5 |
+| GLiNER multi-PII (urchade) | 68.0% | 72.5% | 46.3% | 170.5 |
+| Perplexity pplx-pii-masking | 59.5% | 62.5% | 92.2% | 10.2 |
+| bards.ai EU PII | 53.7% | 63.9% | 78.6% | 33.5 |
+| Google Cloud DLP | 40.5% | 47.2% | 76.2% | 28.0 |
+| Knowledgator GLiNER-PII large | 39.4% | 42.8% | 80.9% | 18.5 |
+| NuNER Zero | 36.9% | 68.1% | 51.5% | 123.5 |
+| Presidio, ORG kept | 36.4% | 45.0% | 59.5% | 56.4 |
+| OpenAI Privacy Filter | 36.1% | 38.0% | 87.5% | 11.3 |
+| OpenMed SuperClinical Large | 35.3% | 55.3% | 82.5% | 20.0 |
+| Presidio | 31.4% | 38.7% | 72.3% | 26.0 |
+| OpenMed privacy-filter multilingual | 30.9% | 44.7% | 86.8% | 12.0 |
+
+Fully hidden and any overlap cover all 1,558 documents. Character precision and false positives cover 1,430: the 128 documents of `ai4p128` label only some of their private details, so a masked character outside the labels may still be private, and we leave that set out of both.
+
+Three cloud services returned no result for some documents, mostly in languages they do not support. We compare each one with Opami Protect on the documents it did return:
+
+| Documents | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
+|---|---|---:|---:|---:|---:|
+| 1,557 returned by AWS Bedrock Guardrails | AWS Bedrock Guardrails | 31.9% | 34.9% | 92.1% | 5.4 |
+| | Opami Protect | 91.7% | 96.6% | 81.3% | 45.7 |
+| 1,486 returned by Azure AI Language | Azure AI Language | 48.7% | 56.5% | 59.8% | 70.3 |
+| | Opami Protect | 91.6% | 96.6% | 80.7% | 46.3 |
+| 486 returned by AWS Comprehend (English and Spanish only) | AWS Comprehend | 47.3% | 61.2% | 81.6% | 10.4 |
+| | Opami Protect | 81.4% | 91.7% | 59.9% | 57.9 |
+
+Opami Protect masks more text by mistake than the most cautious tools: 45.6 false-positive characters per 1,000 against 5.4 for Bedrock Guardrails. Its precision is lowest on the court judgments (61.3% on `legal128`, 50.9% on `echr_judgments_120`). Every number per set and per language group is in [`results/published.json`](results/published.json), with the raw counts behind it. The figures on the public test sets are in [`results/public-sets.json`](results/public-sets.json), each with its source and date. `results/published.json` stays exactly what rescoring `predictions/*.jsonl` gives.
+
+### OpamiBench EN
+
+The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es_fr_pt_96`, `ai4p128` and `clean16`; the court judgments are left out). Every tool returned all 119.
+
+| System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
+|---|---:|---:|---:|---:|
+| Opami Protect (protect-v1) | 98.0% | 99.2% | 98.1% | 6.9 |
+| GLiNER multi-PII (urchade) | 82.0% | 84.3% | 76.2% | 87.7 |
+| Fastino GLiNER2-PII | 80.2% | 82.3% | 91.6% | 25.1 |
+| Perplexity pplx-pii-masking | 72.2% | 74.0% | 97.6% | 5.7 |
+| bards.ai EU PII | 61.7% | 72.4% | 97.4% | 6.2 |
+| OpenMed SuperClinical Large | 60.0% | 71.0% | 92.7% | 17.1 |
+| Azure AI Language | 58.5% | 64.3% | 90.3% | 20.8 |
+| Presidio, ORG kept | 57.7% | 65.2% | 90.8% | 20.5 |
+| Google Cloud DLP | 57.4% | 62.5% | 94.0% | 12.1 |
+| AWS Comprehend | 56.6% | 60.8% | 98.7% | 2.4 |
+| OpenAI Privacy Filter | 53.8% | 54.3% | 97.6% | 4.0 |
+| Knowledgator GLiNER-PII large | 51.9% | 57.0% | 96.4% | 6.4 |
+| NuNER Zero | 50.3% | 80.4% | 78.0% | 69.7 |
+| Presidio | 48.7% | 55.2% | 96.0% | 6.5 |
+| AWS Bedrock Guardrails | 48.6% | 50.8% | 98.6% | 2.2 |
+| OpenMed privacy-filter multilingual | 48.2% | 66.5% | 99.0% | 1.9 |
+
+Precision and false positives here cover the 87 documents outside `ai4p128`.
+
+### What each number means
+
+- **Fully hidden:** the share of labelled private details where every character was masked. A name with its last letter showing counts as a miss. This is the number we lead with, because a partly hidden detail can still identify someone.
+- **Any overlap:** the share of labelled details where at least one character was masked.
+- **Character precision:** of all the characters a tool masked, the share that were labelled private. Not counted on `ai4p128`, whose labels are partial.
+- **False-positive characters per 1,000:** characters masked that did not need masking, per 1,000 characters of text. Not counted on `ai4p128` either.
+- **Clean-document false-positive rate** (in the JSON): the share of the 7 documents with no private data where the tool masked something anyway.
+
+Types do not count. A phone number masked as an address is hidden. The scorer merges overlapping predictions first, so a tool gains nothing by predicting the same span twice. A document a tool skipped is left out and counted. It is never scored as if the tool had found nothing, and the pooled score of a system with skipped documents is marked partial.
+
+## Score the published run yourself
+
+You need Python 3.10 or later. The scorer uses only the standard library.
+
+```bash
+git clone https://github.com/opamiai/opamibench
+cd opamibench
+python -m opamibench score predictions/*.jsonl
+python -m unittest discover tests   # works offline too; checks data/ against SHA256SUMS and that rescoring predictions/*.jsonl gives results/published.json
+```
+
+Scoring and the tests work offline in about ten seconds on all nine sets. The court texts are only needed to read them or to run a tool again (see [The data](#the-data)).
+
+Score OpamiBench EN:
+
+```bash
+python -m opamibench score predictions/*.jsonl --sets gen_en_es_fr_pt_230 gen_en_es_fr_pt_96 ai4p128 clean16 --lang en
+```
+
+Compare two tools on the same documents:
+
+```bash
+python -m opamibench score predictions/opami-protect.jsonl predictions/aws-comprehend.jsonl \
+  --same-docs-as predictions/aws-comprehend.jsonl
+```
+
+## Run a tool again
+
+`python -m opamibench run <system> -o <file>` runs one system over the data and writes its predictions. It appends as it goes, so an interrupted run picks up where it stopped. Add `--sets` or `--limit` for a quick test. For the two court sets, `legal128` and `echr_judgments_120`, run `python -m opamibench fetch-court` first.
+
+| System | Install | You also need |
+|---|---|---|
+| `presidio`, `presidio-org` | `pip install -e .[presidio]` and the spaCy models below | |
+| `urchade`, `nuner`, `knowledgator` | `pip install -e .[gliner]` | |
+| `fastino` | `pip install -e .[gliner2]` | |
+| `pplx`, `superclinical`, `openmed` | `pip install -e .[hf]` | |
+| `bardsai` | `pip install -e .[onnx]` | |
+| `openai-privacy-filter` | `pip install -e .[hf]` and `pip install "opf @ git+https://github.com/openai/privacy-filter@f7f00ca7fb869683eb732c010299d901457f19c3"` | |
+| `google-dlp` | `pip install -e .[google]` | `GOOGLE_CLOUD_PROJECT`, application-default credentials |
+| `azure-ai-language` | nothing | `AZURE_LANGUAGE_ENDPOINT`, `AZURE_LANGUAGE_KEY` |
+| `aws-comprehend` | `pip install -e .[aws]` | AWS credentials and a region |
+| `opami-protect` | nothing | `OPAMI_API_KEY`; `OPAMI_API_URL` defaults to `https://api-protect.opami.ai` and must be https (http only for localhost or 127.0.0.1); `OPAMI_MODEL` defaults to `protect-v1`. Redirects are not followed |
+
+spaCy models for Presidio: `python -m spacy download en_core_web_lg` and the same for `es_core_news_lg`, `fr_core_news_lg`, `pt_core_news_lg` and `xx_ent_wiki_sm`.
+
+```bash
+python -m opamibench run presidio -o runs/presidio.jsonl
+python -m opamibench score runs/presidio.jsonl predictions/presidio.jsonl
+```
+
+The settings for each system are in [`opamibench/systems.json`](opamibench/systems.json): the exact model revision, the labels we asked for, the threshold and the request options. We used each tool as its makers ship it, with every label it offers and no tuning on this data. The open models read the text in pieces of up to 600 characters, cut at a line break or a space, as in the PII Arena runner. Expect small differences on another machine or with other library versions. The versions we used are in [`requirements-run.txt`](requirements-run.txt). Two things are not in this repository. AWS Bedrock Guardrails needs a guardrail set up in your account, so we ship only its outputs. The settings we used are in [`systems/aws-bedrock-guardrails.md`](systems/aws-bedrock-guardrails.md). NVIDIA GLiNER-PII has not been run on OpamiBench yet.
+
+`pplx` runs Python code that ships with the model (`trust_remote_code=True` in transformers). The adapter does this only for the revision in `opamibench/systems.json`, and it stops with a message if that revision or the repo is changed. No other system runs code from a model repo.
+
+### Your own tool
+
+Write a function that takes the text and its language code and returns code-point spans:
+
+```python
+# mytool.py
+from opamibench import Unsupported
+
+def predict(text, lang):
+    if lang not in ('en', 'de'):
+        raise Unsupported(f'language {lang}')   # skipped and counted, not scored as empty
+    return [[start, end] for start, end in my_detector(text)]
+```
+
+```bash
+PYTHONPATH=. python -m opamibench run mytool:predict -o runs/mytool.jsonl
+python -m opamibench score runs/mytool.jsonl
+```
+
+Any other way of producing `{"set", "id", "spans": [[start, end], ...]}` lines works too. Offsets are Python string indexes: Unicode code points, end excluded.
+
+## Run the public test sets
+
+This repository holds no copy of these sets. You download each one from its maker, then point `--data` at the folder that holds the downloads. Each set has its own subfolder.
+
+The commands below use `$DATA` for that folder. Set it once, from the root of this repository:
+
+```bash
+DATA=$PWD/downloads                      # the folder you will pass as --data
+```
+
+| Set id | Maker and download | Access | Rows | Folder under `--data` |
+|---|---|---|---:|---|
+| `pii-arena-en` | [PII Arena](https://github.com/Quakeer444/pii-arena) by Quakeer444, GitHub, commit `1aa2c3f` | open | 7,824 | `pii-arena` |
+| `pii-arena-multi` | the same repository and commit | the `redact-multi` part comes from REDACT, which needs an access request to its maker on Hugging Face ([`guneeshv/REDACT-PII-Benchmark`](https://huggingface.co/datasets/guneeshv/REDACT-PII-Benchmark), revision `1d7fef6`) | 4,000 | `pii-arena` |
+| `redact` | [REDACT PII Benchmark](https://huggingface.co/datasets/guneeshv/REDACT-PII-Benchmark) (`guneeshv/REDACT-PII-Benchmark`), Hugging Face, revision `1d7fef6` | needs an access request to its maker on Hugging Face | 1,000 | `redact` |
+| `tonic-privacybench` | [Tonic PrivacyBench v2.5](https://huggingface.co/datasets/TonicAI/Privacy-Bench) by Tonic.ai (`TonicAI/Privacy-Bench`), Hugging Face, revision `a79d9e80c5ee68f5dd79da8452e5eb1e1ba97a1e` | open, no access request | 5,854 | `tonic-privacybench` |
+
+The two PII Arena sets use the same `pii-arena/` folder. `pii-arena-en` is seven parts and `pii-arena-multi` is four.
+
+### Download REDACT
+
+Request access on the dataset page and accept its terms. Then download the 1,000-row sample at the pinned revision into the `redact` folder:
+
+```bash
+huggingface-cli download guneeshv/REDACT-PII-Benchmark pii_benchmark_sample1000.json --repo-type dataset --revision 1d7fef6 --local-dir "$DATA/redact"
+```
+
+The loader reads `redact/pii_benchmark_sample1000.json` and warns if its sha256 differs from the file we used.
+
+### Download Tonic PrivacyBench
+
+No access request is needed. Download the 12 files under `human_annotations/` at the pinned revision into the `tonic-privacybench` folder:
+
+```bash
+huggingface-cli download TonicAI/Privacy-Bench --repo-type dataset --revision a79d9e80c5ee68f5dd79da8452e5eb1e1ba97a1e --include 'human_annotations/*' --local-dir "$DATA/tonic-privacybench"
+```
+
+The loader reads the 12 `tonic-privacybench/human_annotations/*.jsonl` files, one document per line, and warns if a file's sha256 differs from the one we used.
+
+### Build the PII Arena files
+
+PII Arena ships its build code, not its data. You get each source from its maker and run Arena's own builders at the pinned commit. You need Git and Python with `pyarrow`. The commands below were run end to end for all parts of both sets. The loader prints a warning if a built file differs from the one we used.
+
+```bash
+git clone https://github.com/Quakeer444/pii-arena "$DATA/arena-code"
+git -C "$DATA/arena-code" checkout 1aa2c3f52d5bdf05f600a7843ffc230fd87badcb
+mkdir -p "$DATA/pii-arena/BENCH/raw"
+cp "$DATA/arena-code/datasets/samples.json" "$DATA/pii-arena/BENCH/samples.json"
+```
+
+Put the source files under `$DATA/pii-arena/BENCH/raw/` at these paths (Arena's `docs/sources.md` has the full map). Hugging Face files come from `huggingface-cli download <repo> --repo-type dataset --revision <revision> --local-dir <folder>`; the revision is the one in Arena's `datasets/catalog.json`.
+
+| Raw path | Source |
+|---|---|
+| `nemotron-pii/data/test-00000-of-00001.parquet` | `nvidia/Nemotron-PII`, revision `b70ffaf5` |
+| `it-support-tickets/train.parquet` (from `data/train.parquet`), `pii.json`, `retention.json` | `ameau01/synthetic-it-support-tickets` |
+| `kiji/data/test-00000-of-00001.parquet` | `DataikuNLP/kiji-pii-training-data`, revision `0275550f` |
+| `privy/privy-dataset.zip` | `beki/privy`, revision `dc137a6a` |
+| `tonicai-privacy-bench/ground_truth/` and `tasks/` | `TonicAI/Privacy-Bench`, revision `5267775f` (Arena's pin, not the `tonic-privacybench` revision above) |
+| `nym-pii-test.jsonl`, `nym-pii-validation.jsonl` (from `test.jsonl`, `validation.jsonl`) | `Wismut/nym-pii-multilingual-data` |
+| `dialogpii/DialogPII.zip` | [Zenodo record 20863452](https://zenodo.org/records/20863452) |
+| `redact/pii_benchmark_full.json`, for `pii-arena-multi` only | `guneeshv/REDACT-PII-Benchmark`, revision `1d7fef6`, after REDACT access is granted. This is the full file, not the 1,000-row sample |
+
+Then build the parts:
+
+```bash
+cd "$DATA/arena-code/benchmark"
+export BENCHMARK_DATA="$DATA/pii-arena"
+python sets_en.py nemotron-pii ameau01 kiji-en tonicai dialogpii-en kiji-multi dialogpii-multi
+python sets_code.py privy nym-en nym-multi
+python sets_ru.py redact-multi           # pii-arena-multi only, needs the REDACT file
+```
+
+Each part ends up in `$DATA/pii-arena/BENCH/<part>/bench.csv`. For `pii-arena-en` you need `nemotron-pii`, `ameau01`, `kiji-en`, `privy`, `tonicai`, `nym-en` and `dialogpii-en`. For `pii-arena-multi` you need `kiji-multi`, `nym-multi`, `dialogpii-multi` and `redact-multi`.
+
+### Rescore our raw outputs
+
+No API key is needed. Run these from the root of this repository:
+
+```bash
+python -m opamibench score --public pii-arena-en --data "$DATA" predictions/public/pii-arena-en/*.jsonl
+python -m opamibench score --public pii-arena-multi --data "$DATA" predictions/public/pii-arena-multi/*.jsonl
+python -m opamibench score --public redact --data "$DATA" predictions/public/redact/*.jsonl
+python -m opamibench score --public tonic-privacybench --data "$DATA" predictions/public/tonic-privacybench/*.jsonl
+```
+
+This gives the figures in [`results/public-sets.json`](results/public-sets.json). Every figure there for these sets has its raw output (no tool on the four sets is figures-only, so each can be rescored) in [`predictions/public/`](predictions/public/README.md).
+
+### Run a tool again
+
+```bash
+mkdir -p runs
+python -m opamibench run presidio --public pii-arena-en --data "$DATA" -o runs/presidio-pii-arena-en.jsonl
+python -m opamibench score --public pii-arena-en --data "$DATA" runs/presidio-pii-arena-en.jsonl
+```
+
+The same works for the other sets, for example:
+
+```bash
+python -m opamibench run presidio --public redact --data "$DATA" -o runs/presidio-redact.jsonl
+python -m opamibench score --public redact --data "$DATA" runs/presidio-redact.jsonl
+python -m opamibench run presidio --public tonic-privacybench --data "$DATA" -o runs/presidio-tonic-privacybench.jsonl
+python -m opamibench score --public tonic-privacybench --data "$DATA" runs/presidio-tonic-privacybench.jsonl
+```
+
+Install the tool as in "Run a tool again" above. `--limit 50` runs a quick test on the first 50 documents.
+
+### How a set is counted
+
+- **PII Arena** (`pii-arena-en`, `pii-arena-multi`): PII Arena's own span normalisation first, then every character of a labelled span must be masked. Precision counts characters. The score is also given per part.
+- **REDACT** (`redact`): a labelled span is hidden when it lies inside one merged mask span. Precision counts mask spans, not characters.
+- **Tonic PrivacyBench** (`tonic-privacybench`): a labelled span is hidden when every letter and digit inside it is masked; spaces and punctuation do not count. There is no precision.
+
+Types do not count, and a skipped document is left out and counted, as for our own sets.
+
+### What reproduces and what does not
+
+- AWS Bedrock Guardrails and NVIDIA GLiNER-PII have no adapter. Where their outputs are shipped you can rescore them but not run them again.
+- Opami Protect runs through the public API. Set `OPAMI_API_KEY` as described under "Run a tool again".
+- The loader prints a warning when a file in your download differs from the one we used. The scores may then differ from ours.
+- `OPAMIBENCH_PUBLIC_DATA=<folder> python -m unittest tests.test_public_reproduce` checks every shipped output against the figures in `results/public-sets.json`. A set is skipped when its folder or any file the loader needs is missing, so a partial Arena build (without the `redact-multi` part) checks `pii-arena-en` only.
+
+## The data
+
+Nine sets, described in [`data/README.md`](data/README.md):
+
+| Set | Documents | Languages | Labelled details | What it is |
+|---|---:|---:|---:|---|
+| `gen_multi_a` | 240 | 10 | 6,696 | Emails and business texts we generated, in German, Hindi, Italian, Japanese, Korean, Dutch, Russian, Tagalog, Ukrainian and Chinese |
+| `gen_multi_b` | 408 | 17 | 11,138 | The same kind of texts in 17 more languages |
+| `gen_multi_c` | 192 | 8 | 4,881 | The same kind of texts in 8 languages with few public resources, such as Bambara, Khmer and Punjabi |
+| `gen_en_es_fr_pt_230` | 230 | 4 | 2,190 | Emails and business texts we generated, in English, Spanish, French and Portuguese |
+| `gen_en_es_fr_pt_96` | 96 | 4 | 2,244 | Emails and business texts we generated, in English, Spanish, French and Portuguese |
+| `clean16` | 16 | 4 | 12 | Short texts, 7 of them with no private data at all |
+| `ai4p128` | 128 | 4 | 1,632 | A sample of AI4Privacy's synthetic texts in English, Spanish, French and Portuguese, 32 each. Only some private details are labelled, so it counts for fully hidden and any overlap only |
+| `legal128` | 128 | 1 | 1,944 | Passages from 128 European Court of Human Rights judgments of 2025, labelled by an AI model the way the Text Anonymization Benchmark labels them. No person has checked these labels |
+| `echr_judgments_120` | 120 | 1 | 5,858 | European Court of Human Rights judgments from 2025 and 2026, labelled the way the Text Anonymization Benchmark labels them |
+
+We generated the emails and business texts with AI models, following our annotation guideline, and marked each private detail as the text was written. The people, companies, numbers and addresses in them are invented. `ai4p128` comes from AI4Privacy's pii-masking-micro-100k (Ai Suisse SA, CC BY 4.0), also synthetic. The court judgments are public texts from HUDOC, the Court's database, and contain the names the Court published. They are not in this repository.
+
+The European Court of Human Rights allows reproduction of its judgments only for certain uses, so the repository holds our labels and the HUDOC number of each passage for `legal128` and `echr_judgments_120`, not the text. `python -m opamibench fetch-court` downloads the texts from HUDOC (about 5 minutes) and checks each against our checksum, so the labels and every tool's outputs line up.
+
+**Did Opami Protect see this data in training?** No. These sets were held out of every training run of Opami Protect, and we kept them on our own servers. We did use four of them to choose between versions and settings of Opami Protect before release, `gen_en_es_fr_pt_230`, `clean16`, `ai4p128` and `legal128`: a new version had to do at least as well on them as the one before. The four cloud services in the tables received the texts through their APIs in November 2026, so their makers may have seen them. Anyone may now train on this data, so a model released after November 2026 may score higher here for that reason.
+
+## Licences
+
+- Code: Apache-2.0 ([`LICENSE`](LICENSE)).
+- Data we wrote and labelled, results and predictions: CC BY 4.0 ([`LICENSE-DATA`](LICENSE-DATA)). Credit "OpamiBench, Opami".
+- `ai4p128` texts and labels: Ai Suisse SA, from AI4Privacy pii-masking-micro-100k, CC BY 4.0.
+- Court judgment texts: (c) ECHR-CEDH, from HUDOC (https://hudoc.echr.coe.int). Not in this repository; `fetch-court` downloads them. The link to each judgment is the `hudoc.url` field of each row in `data/legal128.jsonl` and `data/echr_judgments_120.jsonl`.
+- Third-party code and models: see [`NOTICE`](NOTICE).
+
+## Tell us
+
+If your numbers differ from ours, publish them, and open an issue so we can look. Anyone may test Opami Protect and publish the result, with no review by us. For a key to the Opami Protect API, register at [console.opami.ai](https://console.opami.ai).
