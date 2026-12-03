@@ -56,7 +56,7 @@ class CheckPredictions(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             self.check(rows)
         self.assertEqual(str(cm.exception), "f.jsonl: 2 predictions match no OpamiBench document, "
-                         f"e.g. set {k[0]!r}, id 7")
+                         f"e.g. set {k[0]!r}, id 'zz'")
 
     def test_unknown_comes_before_bad_span(self):
         k = doc_of('clean16')

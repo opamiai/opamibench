@@ -20,7 +20,7 @@ from pathlib import Path
 from . import Unsupported
 from . import hudoc
 from . import public
-from .score import SETS, load_data, read_predictions, score
+from .score import SETS, check_predictions, load_data, read_predictions, score
 
 TABLE_SETS = ('pooled',) + SETS
 FETCH_MESSAGE = ('legal128 and echr_judgments_120 ship without their texts (see README). '
