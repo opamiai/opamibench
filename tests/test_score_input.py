@@ -42,7 +42,7 @@ class CheckPredictions(unittest.TestCase):
 
     def test_good_file_returns_none(self):
         k = doc_of('clean16')
-        self.assertIsNone(self.check([row(k, [[0, 1]]), {'set': k[0], 'id': 'x', 'skipped': 'no'}][:1]))
+        self.assertIsNone(self.check([row(k, [[0, 1]])]))
 
     def test_unknown_set(self):
         with self.assertRaises(ValueError) as cm:
@@ -85,12 +85,16 @@ class CheckPredictions(unittest.TestCase):
         self.assertIsNone(self.check([{'set': k[0], 'id': k[1], 'skipped': 'too long'}]))
 
     def test_court_set_uses_text_length(self):
-        k = doc_of('legal128')
-        self.assertNotIn('text', DOCS[k])
-        n = DOCS[k]['text_length']
-        self.assertIsNone(self.check([row(k, [[0, n]])]))
+        # A court row without a text, whether or not data/hudoc/ exists.
+        with open(ROOT / 'data' / 'legal128.jsonl') as f:
+            raw = json.loads(f.readline())
+        n = raw['text_length']
+        k = (raw['set'], raw['id'])
+        docs = {k: {'lang': raw['lang'], 'text_length': n}}
+        preds = lambda spans: {k: row(k, spans)}
+        self.assertIsNone(check_predictions('f.jsonl', preds([[0, n]]), docs))
         with self.assertRaises(ValueError) as cm:
-            self.check([row(k, [[0, n + 1]])])
+            check_predictions('f.jsonl', preds([[0, n + 1]]), docs)
         self.assertIn(f'<= {n}', str(cm.exception))
 
 
