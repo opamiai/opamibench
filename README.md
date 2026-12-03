@@ -81,7 +81,7 @@ Protegrity-PII reads 7 languages (English, Spanish, Portuguese, German, French, 
 | 542 in its 7 languages, court sets left out | Protegrity-PII | 64.0% | 71.9% | 98.7% | 2.9 |
 | | Opami Protect | 97.7% | 99.3% | 96.4% | 13.4 |
 
-Protegrity-PII, © Protegrity. We ran revision 4a19abe5 on 2 December 2026 under its licence, which allows non-commercial use including benchmarking with this credit. This repository ships its outputs, not the model.
+Protegrity-PII, © Protegrity. We ran revision 4a19abe5 on 2 December 2026 under its licence, which allows non-commercial use including benchmarking with this credit. This repository ships its outputs, not the model. The output files `predictions/protegrity.jsonl` and `predictions/public/<set-id>/protegrity.jsonl` are not under CC BY 4.0; they stay under that model licence (see [Licences](#licences)).
 
 ### What each number means
 
@@ -316,7 +316,8 @@ The European Court of Human Rights allows reproduction of its judgments only for
 ## Licences
 
 - Code: Apache-2.0 ([`LICENSE`](LICENSE)).
-- Data we wrote and labelled, results and predictions: CC BY 4.0 ([`LICENSE-DATA`](LICENSE-DATA)). Credit "OpamiBench, Opami".
+- Data we wrote and labelled, results and predictions: CC BY 4.0 ([`LICENSE-DATA`](LICENSE-DATA)). Credit "OpamiBench, Opami". Exception: `predictions/protegrity.jsonl` and `predictions/public/<set-id>/protegrity.jsonl` are outside this grant.
+- Protegrity-PII outputs (`predictions/protegrity.jsonl`, `predictions/public/<set-id>/protegrity.jsonl`): not CC BY 4.0. They stay under Protegrity's own model licence, which allows non-commercial use including benchmarking. Credit "Protegrity-PII, (c) Protegrity".
 - `ai4p128` texts and labels: Ai Suisse SA, from AI4Privacy pii-masking-micro-100k, CC BY 4.0.
 - Court judgment texts: (c) ECHR-CEDH, from HUDOC (https://hudoc.echr.coe.int). Not in this repository; `fetch-court` downloads them. The link to each judgment is the `hudoc.url` field of each row in `data/legal128.jsonl` and `data/echr_judgments_120.jsonl`.
 - Third-party code and models: see [`NOTICE`](NOTICE).

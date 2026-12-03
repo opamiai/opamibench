@@ -1,6 +1,9 @@
 The data in data/ (except ai4p128, see below), the results in
 results/ and the predictions in predictions/ are licensed under the Creative
-Commons Attribution 4.0 International licence (CC BY 4.0).
+Commons Attribution 4.0 International licence (CC BY 4.0), with one exception:
+the Protegrity-PII outputs, predictions/protegrity.jsonl and
+predictions/public/<set-id>/protegrity.jsonl, are outside this grant (see
+below).
 
 Copyright 2026 Precious Episode LDA, trading as Opami.
 
@@ -19,3 +22,11 @@ The texts and labels in data/ai4p128.jsonl are a sample of AI4Privacy
 pii-masking-micro-100k (https://huggingface.co/datasets/ai4privacy/pii-masking-micro-100k),
 Copyright 2026 Ai Suisse SA, licensed under CC BY 4.0. Credit "Ai4Privacy / Ai
 Suisse SA". We selected 128 rows and changed their format. The texts and label offsets are unchanged.
+
+The Protegrity-PII outputs, predictions/protegrity.jsonl and
+predictions/public/<set-id>/protegrity.jsonl (one file per public test set),
+are not licensed under CC BY 4.0. They stay under the model licence of
+Protegrity/protegrity-pii (revision 4a19abe5), which allows non-commercial use
+including benchmarking. Credit: "Protegrity-PII, (c) Protegrity". Check that
+licence before any other use. Scores computed from these outputs in results/ are
+under CC BY 4.0 as above.
