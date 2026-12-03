@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from opamibench import __main__ as cli
-from opamibench.score import check_predictions, load_data, read_predictions
+from opamibench.score import read_predictions
 
 DOCS = {('s', str(i)): {'set': 's', 'id': str(i), 'text': f'text {i}', 'lang': 'en', 'part': None}
         for i in range(1, 4)}
