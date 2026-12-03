@@ -37,10 +37,6 @@ PRECISION_KIND = {'arena': 'characters', 'redact': 'mask spans', 'alnum': None}
 GROUPS = ('all', 'en', 'other')
 
 
-def _not_built(folder, set_id):
-    raise NotImplementedError('loader not built yet')
-
-
 ARENA_SHA256 = {  # bench_sha256 of each part's bench.csv, from datasets/catalog.json at the pinned commit
     'nemotron-pii': 'cb0d0271e59249dd530bef9e681626fb1ee90cce326247d5b7bbc42b371e01dc',
     'ameau01': '8886698794f8444191abbbeaf8501d6860c9ca0b059aa87c3cd784d48d5fb167',

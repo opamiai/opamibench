@@ -56,13 +56,6 @@ def print_public_table(name, rows):
               f"{r['status']}")
 
 
-def load_public(set_id, data_dir):
-    try:
-        return public.load_public(set_id, data_dir)
-    except NotImplementedError:
-        raise SystemExit(f'{set_id}: the loader for this set is not built yet')
-
-
 def read_checked(path, docs=None, **kw):
     """Rows of a predictions file. A line or row that cannot be used stops the run with one line."""
     try:
@@ -75,7 +68,7 @@ def read_checked(path, docs=None, **kw):
 
 
 def cmd_score_public(args):
-    full = load_public(args.public, args.data)
+    full = public.load_public(args.public, args.data)
     loaded = {}
     for path in args.predictions:  # read and check every file before any is scored
         loaded[path] = read_checked(path, full, what=f'document of {args.public}')
@@ -86,10 +79,7 @@ def cmd_score_public(args):
     out = {}
     for path in args.predictions:
         name = Path(path).stem
-        try:
-            rows = public.score_public({k: v for k, v in loaded[path].items() if k in docs}, docs)
-        except NotImplementedError as e:
-            raise SystemExit(f'{args.public}: {e}')
+        rows = public.score_public({k: v for k, v in loaded[path].items() if k in docs}, docs)
         out[name] = [{**r, 'data_matches_published': full.data_matches_published} for r in rows]
         print_public_table(name, rows)
     if args.json:
@@ -168,7 +158,7 @@ def read_done(path):
 def cmd_run_public(args, out, done):
     """One predictor per distinct setting (labels_by_set, settings_by_set), built when first needed."""
     from .systems import load_system, system_config
-    docs = list(load_public(args.public, args.data).values())[:args.limit]
+    docs = list(public.load_public(args.public, args.data).values())[:args.limit]
     by_part, built = {}, {}
 
     def predictor(d):

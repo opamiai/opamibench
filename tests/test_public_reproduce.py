@@ -71,12 +71,7 @@ class PublicFigures(unittest.TestCase):
                     if absent:
                         self.skipTest(f'{set_id}: missing {", ".join(absent)} in your download; build every part to check it')
                     if set_id not in loaded:
-                        try:
-                            loaded[set_id] = load_public(set_id, Path(data).expanduser())
-                        except NotImplementedError:
-                            loaded[set_id] = None
-                    if loaded[set_id] is None:
-                        self.skipTest(f'the loader for {set_id} is not built yet')
+                        loaded[set_id] = load_public(set_id, Path(data).expanduser())
                     preds = read_predictions(self.repo_root / entry['raw_outputs'])
                     try:
                         check_predictions(entry['raw_outputs'], preds, loaded[set_id], f'document of {set_id}')

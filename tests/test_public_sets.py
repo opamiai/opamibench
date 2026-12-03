@@ -154,14 +154,6 @@ class Load(Fixture):
             load_public(FAKE, self.tmp / 'nowhere')
         self.assertIn(str(self.tmp / 'nowhere' / 'fake'), str(cm.exception))
 
-    def test_stub_loader(self):
-        self.use(fake_spec(loader=public._not_built))
-        with self.assertRaises(NotImplementedError):
-            load_public(FAKE, self.data)
-        with self.assertRaises(SystemExit) as cm:
-            self.main('run', 'x:y', '--public', FAKE, '--data', str(self.data), '-o', str(self.tmp / 'o.jsonl'))
-        self.assertIn('not built yet', str(cm.exception))
-
 
 class Count(unittest.TestCase):
     def test_takes_text(self):
