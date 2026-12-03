@@ -106,25 +106,44 @@ def load_data(sets=SETS):
     return docs
 
 
+EXPECTED_LINE = 'each line is one JSON object: {"set": ..., "id": ..., "spans": [[start, end], ...]}'
+
+
 def read_predictions(path):
-    """JSONL rows: {"set", "id", "spans": [[start, end], ...]} or {"set", "id", "skipped": "<reason>"}."""
+    """JSONL rows: {"set", "id", "spans": [[start, end], ...]} or {"set", "id", "skipped": "<reason>"}.
+
+    Raises ValueError '<path>:<line>: ...' on the first line that cannot be used."""
     preds = {}
-    for n, line in enumerate(Path(path).open(encoding='utf-8'), 1):
-        if line.strip():
-            r = json.loads(line)
+    with open(path, encoding='utf-8', errors='surrogateescape') as f:
+        for n, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            try:
+                line.encode('utf-8')  # bytes that are not UTF-8 arrive as lone surrogates
+            except UnicodeEncodeError:
+                raise ValueError(f'{path}:{n}: this line is not UTF-8 text') from None
+            try:
+                r = json.loads(line)
+            except (ValueError, RecursionError) as e:  # also a number too long or brackets too deep for Python
+                why = f'{e.msg}, column {e.colno}' if isinstance(e, json.JSONDecodeError) else e
+                raise ValueError(f'{path}:{n}: this line cannot be read as JSON ({why}); {EXPECTED_LINE}') from None
+            if not isinstance(r, dict) or 'set' not in r or 'id' not in r:
+                raise ValueError(f'{path}:{n}: this line is not an object with "set" and "id"; {EXPECTED_LINE}')
             key = (r['set'], r['id'])
+            if any(isinstance(x, (list, dict)) for x in key):
+                raise ValueError(f'{path}:{n}: "set" and "id" must not be a list or an object')
             if key in preds:
                 raise ValueError(f'{path}:{n}: duplicate prediction for {key}')
             preds[key] = r
     return preds
 
 
-def check_predictions(path, preds, docs):
+def check_predictions(path, preds, docs, what='OpamiBench document'):
     """Stop with a clear message on rows for unknown documents, then on the first bad span."""
     unknown = [k for k in preds if k not in docs]
     if unknown:
         s, i = min(unknown, key=repr)
-        raise ValueError(f'{path}: {len(unknown)} predictions match no OpamiBench document, '
+        raise ValueError(f'{path}: {len(unknown)} predictions match no {what}, '
                          f'e.g. set {s!r}, id {i!r}')
     for (s, i), row in preds.items():
         if 'spans' not in row:

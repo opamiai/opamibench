@@ -21,7 +21,7 @@ from pathlib import Path
 from unittest import mock
 
 from opamibench.public import PUBLIC_SETS, load_public, score_public
-from opamibench.score import read_predictions
+from opamibench.score import check_predictions, read_predictions
 
 ROOT = Path(__file__).resolve().parent.parent
 ENV = 'OPAMIBENCH_PUBLIC_DATA'
@@ -78,6 +78,10 @@ class PublicFigures(unittest.TestCase):
                     if loaded[set_id] is None:
                         self.skipTest(f'the loader for {set_id} is not built yet')
                     preds = read_predictions(self.repo_root / entry['raw_outputs'])
+                    try:
+                        check_predictions(entry['raw_outputs'], preds, loaded[set_id], f'document of {set_id}')
+                    except ValueError as e:
+                        self.fail(str(e))
                     rows = score_public(preds, loaded[set_id])
                     row = next(r for r in rows
                                if r['set'] == set_id and r['language_group'] == 'all' and r['part'] is None)

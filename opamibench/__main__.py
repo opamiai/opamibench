@@ -63,22 +63,31 @@ def load_public(set_id, data_dir):
         raise SystemExit(f'{set_id}: the loader for this set is not built yet')
 
 
+def read_checked(path, docs=None, **kw):
+    """Rows of a predictions file. A line or row that cannot be used stops the run with one line."""
+    try:
+        preds = read_predictions(path)
+        if docs is not None:
+            check_predictions(path, preds, docs, **kw)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    return preds
+
+
 def cmd_score_public(args):
     full = load_public(args.public, args.data)
+    loaded = {}
+    for path in args.predictions:  # read and check every file before any is scored
+        loaded[path] = read_checked(path, full, what=f'document of {args.public}')
     docs = full
     if args.same_docs_as:
-        ref = read_predictions(args.same_docs_as)
+        ref = read_checked(args.same_docs_as)
         docs = {k: d for k, d in full.items() if 'spans' in ref.get(k, {})}
     out = {}
     for path in args.predictions:
         name = Path(path).stem
-        preds = read_predictions(path)
-        unknown = set(preds) - set(full)
-        if unknown:
-            raise SystemExit(f'{path}: {len(unknown)} predictions match no document of {args.public}, '
-                             f'e.g. {sorted(unknown)[0]}')
         try:
-            rows = public.score_public({k: v for k, v in preds.items() if k in docs}, docs)
+            rows = public.score_public({k: v for k, v in loaded[path].items() if k in docs}, docs)
         except NotImplementedError as e:
             raise SystemExit(f'{args.public}: {e}')
         out[name] = [{**r, 'data_matches_published': full.data_matches_published} for r in rows]
@@ -93,15 +102,11 @@ def cmd_score(args):
     everything = load_data(SETS)
     loaded = {}
     for path in args.predictions:  # check against all nine sets before anything narrows them
-        loaded[path] = read_predictions(path)
-        try:
-            check_predictions(path, loaded[path], everything)
-        except ValueError as e:
-            raise SystemExit(str(e))
+        loaded[path] = read_checked(path, everything)
     wanted = set(args.sets or SETS)
     docs = {k: d for k, d in everything.items() if k[0] in wanted and (not args.lang or d['lang'] == args.lang)}
     if args.same_docs_as:  # compare like with like: only documents that system returned results for
-        ref = read_predictions(args.same_docs_as)
+        ref = read_checked(args.same_docs_as)
         docs = {k: d for k, d in docs.items() if 'spans' in ref.get(k, {})}
     out = {}
     for path in args.predictions:

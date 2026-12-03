@@ -316,6 +316,89 @@ class Arguments(Fixture):
         self.assertIn('match no document', str(cm.exception))
 
 
+class ScoreInput(Fixture):
+    """score --public stops with one message on a bad row, before anything is scored."""
+
+    def write(self, rows, name='a.jsonl'):
+        path = self.tmp / name
+        path.write_text(''.join(json.dumps(r) + '\n' for r in rows), encoding='utf-8')
+        return path
+
+    def stop(self, *paths, extra=()):
+        with self.assertRaises(SystemExit) as cm:
+            self.main('score', '--public', FAKE, '--data', str(self.data), *map(str, paths), *extra)
+        return cm.exception.code
+
+    def good(self):
+        return [{'set': FAKE, 'id': d['id'], 'spans': []} for d in DOCS]
+
+    def bad_span_message(self, path, span, doc_id='p1:1', n=28):
+        return (f"{path}: bad span {span!r} in set {FAKE!r}, id {doc_id!r}: a span is [start, end], "
+                f"two ints with 0 <= start < end <= {n}")
+
+    def test_unknown_ids_of_mixed_type(self):
+        path = self.write([{'set': FAKE, 'id': 7, 'spans': []}, {'set': FAKE, 'id': 'zz', 'spans': []}])
+        self.assertEqual(self.stop(path), f"{path}: 2 predictions match no document of {FAKE}, "
+                                          f"e.g. set {FAKE!r}, id 'zz'")
+
+    def test_row_of_another_set(self):
+        path = self.write([{'set': 'redact', 'id': 'sample1000:0000', 'spans': []}])
+        self.assertEqual(self.stop(path), f"{path}: 1 predictions match no document of {FAKE}, "
+                                          "e.g. set 'redact', id 'sample1000:0000'")
+
+    def test_unknown_row_comes_before_bad_span(self):
+        path = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': [[3, 3]]}, {'set': FAKE, 'id': 'zz', 'spans': []}])
+        self.assertIn('match no document of', self.stop(path))
+
+    def test_bad_spans(self):
+        for bad in ([0, 29], [3, 3], [-1, 2], [0.0, 5.0], [True, 5], [0, 1, 2], [0, 1, 'person']):
+            with self.subTest(bad=bad):
+                path = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': [[0, 1], bad]}])
+                self.assertEqual(self.stop(path), self.bad_span_message(path, bad))
+
+    def test_spans_not_a_list(self):
+        path = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': 'abc'}])
+        self.assertEqual(self.stop(path), self.bad_span_message(path, 'abc'))
+
+    def test_first_bad_row_in_file_order_is_named(self):
+        path = self.write([{'set': FAKE, 'id': 'p2:1', 'spans': [[5, 5]]}, {'set': FAKE, 'id': 'p1:1', 'spans': [[9, 2]]}])
+        self.assertEqual(self.stop(path), self.bad_span_message(path, [5, 5], 'p2:1', 10))
+
+    def test_second_file_bad_stops_before_any_output(self):
+        good = self.write(self.good(), 'good.jsonl')
+        bad = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': [[0, 99]]}], 'bad.jsonl')
+        out = io.StringIO()
+        target = self.tmp / 'out.json'
+        with contextlib.redirect_stdout(out):
+            code = self.stop(good, bad, extra=('--json', str(target)))
+        self.assertEqual(code, self.bad_span_message(bad, [0, 99]))
+        self.assertEqual(out.getvalue(), '')
+        self.assertFalse(target.exists())
+
+    def test_bad_span_in_row_left_out_by_same_docs_as_still_stops(self):
+        ref = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': []}], 'ref.jsonl')
+        path = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': []}, {'set': FAKE, 'id': 'p2:1', 'spans': [[0, 0]]}])
+        self.assertEqual(self.stop(path, extra=('--same-docs-as', str(ref))), self.bad_span_message(path, [0, 0], 'p2:1', 10))
+
+    def test_bad_line_names_its_file(self):
+        path = self.tmp / 'b.jsonl'
+        path.write_text('not json\n')
+        self.assertTrue(self.stop(path).startswith(f'{path}:1: this line cannot be read as JSON ('))
+
+    def test_good_input_with_same_docs_as_and_skipped_row(self):
+        ref = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': []}, {'set': FAKE, 'id': 'p1:2', 'spans': []}], 'ref.jsonl')
+        path = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': [[0, 7]]}, {'set': FAKE, 'id': 'p2:1', 'skipped': 'de'},
+                           {'set': FAKE, 'id': 'p1:2', 'skipped': 'x'}])
+        target = self.tmp / 'out.json'
+        stdout, _ = self.main('score', '--public', FAKE, '--data', str(self.data), str(path),
+                              '--same-docs-as', str(ref), '--json', str(target))
+        rows = json.loads(target.read_text())['a']
+        top = next(r for r in rows if r['language_group'] == 'all' and r['part'] is None)
+        self.assertEqual(top['n_docs'], 1)
+        self.assertEqual(top['status'], 'partial')
+        self.assertIn('partial', stdout)
+
+
 class LoadSystem(unittest.TestCase):
     def test_labels_by_part_then_set_then_labels(self):
         seen = []
