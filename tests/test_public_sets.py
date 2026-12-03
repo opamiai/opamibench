@@ -15,6 +15,7 @@ from unittest import mock
 from opamibench import Unsupported, public, systems
 from opamibench import __main__ as cli
 from opamibench.public import PUBLIC_SETS, count_public, load_public, score_public
+from opamibench.score import EXPECTED_LINE
 
 ROOT = Path(__file__).resolve().parent.parent
 FAKE = 'fake-set'
@@ -325,8 +326,12 @@ class ScoreInput(Fixture):
         return path
 
     def stop(self, *paths, extra=()):
-        with self.assertRaises(SystemExit) as cm:
-            self.main('score', '--public', FAKE, '--data', str(self.data), *map(str, paths), *extra)
+        argv = ['opamibench', 'score', '--public', FAKE, '--data', str(self.data), *map(str, paths), *extra]
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(sys, 'argv', argv), contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+            cli.main()
+        self.stdout = out.getvalue()
         return cm.exception.code
 
     def good(self):
@@ -348,7 +353,8 @@ class ScoreInput(Fixture):
 
     def test_unknown_row_comes_before_bad_span(self):
         path = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': [[3, 3]]}, {'set': FAKE, 'id': 'zz', 'spans': []}])
-        self.assertIn('match no document of', self.stop(path))
+        self.assertEqual(self.stop(path), f"{path}: 1 predictions match no document of {FAKE}, "
+                                          f"e.g. set {FAKE!r}, id 'zz'")
 
     def test_bad_spans(self):
         for bad in ([0, 29], [3, 3], [-1, 2], [0.0, 5.0], [True, 5], [0, 1, 2], [0, 1, 'person']):
@@ -367,12 +373,10 @@ class ScoreInput(Fixture):
     def test_second_file_bad_stops_before_any_output(self):
         good = self.write(self.good(), 'good.jsonl')
         bad = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': [[0, 99]]}], 'bad.jsonl')
-        out = io.StringIO()
         target = self.tmp / 'out.json'
-        with contextlib.redirect_stdout(out):
-            code = self.stop(good, bad, extra=('--json', str(target)))
+        code = self.stop(good, bad, extra=('--json', str(target)))
         self.assertEqual(code, self.bad_span_message(bad, [0, 99]))
-        self.assertEqual(out.getvalue(), '')
+        self.assertEqual(self.stdout, '')
         self.assertFalse(target.exists())
 
     def test_bad_span_in_row_left_out_by_same_docs_as_still_stops(self):
@@ -383,7 +387,30 @@ class ScoreInput(Fixture):
     def test_bad_line_names_its_file(self):
         path = self.tmp / 'b.jsonl'
         path.write_text('not json\n')
-        self.assertTrue(self.stop(path).startswith(f'{path}:1: this line cannot be read as JSON ('))
+        code = self.stop(path)
+        self.assertTrue(code.startswith(f'{path}:1: this line cannot be read as JSON ('))
+        self.assertTrue(code.endswith('); ' + EXPECTED_LINE))
+
+    def test_unreadable_line_in_same_docs_as_file(self):
+        path = self.write(self.good())
+        ref = self.tmp / 'ref.jsonl'
+        ref.write_text('{"set": "fake-set", "id": "p1:1", "spans": []}\n{"id": "p2:1", "spans": []}\n')
+        target = self.tmp / 'out.json'
+        code = self.stop(path, extra=('--same-docs-as', str(ref), '--json', str(target)))
+        self.assertEqual(code, f'{ref}:2: this line is not an object with "set" and "id"; ' + EXPECTED_LINE)
+        self.assertEqual(self.stdout, '')
+        self.assertFalse(target.exists())
+
+    def test_same_docs_as_file_is_only_a_filter(self):
+        path = self.write(self.good())
+        ref = self.write([{'set': FAKE, 'id': 'nope', 'spans': [[0, 999]]},
+                          {'set': FAKE, 'id': 'p1:1', 'spans': [[5, 5]]}], 'ref.jsonl')
+        target = self.tmp / 'out.json'
+        self.main('score', '--public', FAKE, '--data', str(self.data), str(path),
+                  '--same-docs-as', str(ref), '--json', str(target))
+        rows = json.loads(target.read_text())['a']
+        top = next(r for r in rows if r['language_group'] == 'all' and r['part'] is None)
+        self.assertEqual((top['n_docs'], top['expected_docs'], top['status']), (1, 1, 'complete'))
 
     def test_good_input_with_same_docs_as_and_skipped_row(self):
         ref = self.write([{'set': FAKE, 'id': 'p1:1', 'spans': []}, {'set': FAKE, 'id': 'p1:2', 'spans': []}], 'ref.jsonl')
