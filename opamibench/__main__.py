@@ -14,6 +14,7 @@ The four public test sets, from your own download (one subfolder per maker in DI
 """
 import argparse
 import json
+import operator
 import sys
 from pathlib import Path
 
@@ -155,6 +156,32 @@ def read_done(path):
     return {l[2] for l in good}
 
 
+def checked_spans(result, d, system):
+    """[[start, end], ...] as plain ints, sorted; stop with one line if result is not valid for d['text']."""
+    def short(v):
+        r = repr(v)
+        return r if len(r) <= 80 else r[:77] + '...'
+    where = f"set {d['set']!r}, id {d['id']!r}"
+    if not isinstance(result, (list, tuple)):
+        raise SystemExit(f'{system} returned {short(result)} for {where}, not a list of [start, end] pairs')
+    n = len(d['text'])
+    spans = []
+    for item in result:
+        span = None
+        if isinstance(item, (list, tuple)) and len(item) == 2 \
+                and not any(isinstance(v, bool) for v in item):
+            try:
+                span = [operator.index(item[0]), operator.index(item[1])]
+            except TypeError:
+                span = None
+        if span is None or not 0 <= span[0] < span[1] <= n:
+            raise SystemExit(f'{system} returned a bad span {short(item)} for {where}: a span is [start, end] '
+                             f'with 0 <= start < end <= {n} (the text length). '
+                             'Nothing was written for this document; lines already written are kept.')
+        spans.append(span)
+    return sorted(spans)
+
+
 def cmd_run_public(args, out, done):
     """One predictor per distinct setting (labels_by_set, settings_by_set), built when first needed."""
     from .systems import load_system, system_config
@@ -174,7 +201,7 @@ def cmd_run_public(args, out, done):
             if (d['set'], d['id']) in done:
                 continue
             try:
-                row = {'set': d['set'], 'id': d['id'], 'spans': sorted(predictor(d)(d['text'], d['lang']))}
+                row = {'set': d['set'], 'id': d['id'], 'spans': checked_spans(predictor(d)(d['text'], d['lang']), d, args.system)}
             except Unsupported as e:
                 row = {'set': d['set'], 'id': d['id'], 'skipped': str(e) or 'unsupported'}
             f.write(json.dumps(row) + '\n'); f.flush()
@@ -200,7 +227,7 @@ def cmd_run(args):
             if (d['set'], d['id']) in done:
                 continue
             try:
-                row = {'set': d['set'], 'id': d['id'], 'spans': sorted(predict(d['text'], d['lang']))}
+                row = {'set': d['set'], 'id': d['id'], 'spans': checked_spans(predict(d['text'], d['lang']), d, args.system)}
             except Unsupported as e:
                 row = {'set': d['set'], 'id': d['id'], 'skipped': str(e) or 'unsupported'}
             f.write(json.dumps(row) + '\n'); f.flush()
