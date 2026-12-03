@@ -10,6 +10,11 @@ the repo. The matched term and the matching text are never printed, only
 locations: `<path>:<line>`, `file #<n>: name matches`, `file #<n>:<line>`
 and `commit <hash>: message|author|committer`.
 
+A second commit-message rule reports any commit on HEAD whose message has a line
+starting (case-insensitive, leading spaces allowed) with `Co-authored-by:` or
+`Signed-off-by:`. It prints `commit <hash>: trailer <Key>` with the key in its
+canonical spelling, never the value, and counts as a match (exit 1).
+
 Exit codes: 0 no match, 1 at least one match, 2 setup error.
 The file is not named test_*, so `python -m unittest discover tests` skips it.
 """
@@ -20,6 +25,7 @@ import sys
 from pathlib import Path
 
 ENV_VAR = "OPAMIBENCH_FORBIDDEN_TERMS"
+TRAILER_KEYS = ("Co-authored-by", "Signed-off-by")
 
 
 class SetupError(Exception):
@@ -59,6 +65,13 @@ def git(repo, *args):
 def hit(text, terms):
     folded = text.casefold()
     return any(t in folded for t in terms)
+
+
+def trailer_keys(message):
+    """Return the TRAILER_KEYS that start a line of the message, each once, in key order."""
+    lines = [line.lstrip().casefold() for line in message.splitlines()]
+    return [key for key in TRAILER_KEYS
+            if any(line.startswith(key.casefold() + ":") for line in lines)]
 
 
 def main(argv=None):
@@ -119,7 +132,11 @@ def main(argv=None):
         for what, _ in found:
             print(f"commit {sha}: {what}")
             matches += 1
-        if found:
+        keys = trailer_keys(message)
+        for key in keys:
+            print(f"commit {sha}: trailer {key}")
+            matches += 1
+        if found or keys:
             commits_hit += 1
 
     if matches:
