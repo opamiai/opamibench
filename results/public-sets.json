@@ -150,6 +150,26 @@
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/superclinical.jsonl",
         "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "protegrity": {
+        "fully_hidden": 88.37,
+        "precision": 75.18,
+        "precision_kind": "characters",
+        "run_date": "2026-12-03",
+        "source": "opamibench run on the public set, 3 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/protegrity.jsonl",
+        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+      },
+      "presidio-org": {
+        "fully_hidden": 71.36,
+        "precision": 59.94,
+        "precision_kind": "characters",
+        "run_date": "2026-12-03",
+        "source": "opamibench run on the public set, 3 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/presidio-org.jsonl",
+        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
       }
     },
     "pii-arena-multi": {
@@ -302,6 +322,26 @@
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/superclinical.jsonl",
         "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "protegrity": {
+        "fully_hidden": 79.53,
+        "precision": 66.65,
+        "precision_kind": "characters",
+        "run_date": "2026-12-03",
+        "source": "opamibench run on the public set, 3 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/protegrity.jsonl",
+        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+      },
+      "presidio-org": {
+        "fully_hidden": 53.74,
+        "precision": 50.25,
+        "precision_kind": "characters",
+        "run_date": "2026-12-03",
+        "source": "opamibench run on the public set, 3 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/presidio-org.jsonl",
+        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
       }
     },
     "redact": {
@@ -454,6 +494,26 @@
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/superclinical.jsonl",
         "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "protegrity": {
+        "fully_hidden": 74.3,
+        "precision": 57.54,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-03",
+        "source": "opamibench run on the public set, 3 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/protegrity.jsonl",
+        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+      },
+      "presidio-org": {
+        "fully_hidden": 52.51,
+        "precision": 44.63,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-03",
+        "source": "opamibench run on the public set, 3 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/presidio-org.jsonl",
+        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
       }
     },
     "tonic-privacybench": {
@@ -606,6 +666,26 @@
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/superclinical.jsonl",
         "note": "The raw output is the exact set of spans this figure was scored from."
+      },
+      "protegrity": {
+        "fully_hidden": 81.6,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-12-03",
+        "source": "opamibench run on the public set, 3 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/protegrity.jsonl",
+        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+      },
+      "presidio-org": {
+        "fully_hidden": 85.52,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-12-03",
+        "source": "opamibench run on the public set, 3 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/presidio-org.jsonl",
+        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
       }
     }
   }
