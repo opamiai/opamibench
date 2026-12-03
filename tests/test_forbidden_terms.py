@@ -163,6 +163,90 @@ class ForbiddenTerms(unittest.TestCase):
         self.assertEqual(p.returncode, 2)
         self.assertRegex(p.stderr, re.compile("inside the repo"))
 
+    def trailer_commit(self, message):
+        self.write("t.txt", message)
+        self.commit(message)
+        return self.head()
+
+    def check_trailers(self, p):
+        for value in ("pangolin@example.com", "Ferdinand Madeup"):
+            self.assertNotIn(value, p.stdout + p.stderr)
+
+    def test_trailer_co_authored_by(self):
+        sha = self.trailer_commit("change\n\nCo-authored-by: Ferdinand Madeup <pangolin@example.com>")
+        p = self.run_check()
+        self.assertEqual(p.returncode, 1)
+        self.assertIn(f"commit {sha}: trailer Co-authored-by\n", p.stdout)
+        self.assertNotIn("Signed-off-by", p.stdout)
+        self.check_trailers(p)
+
+    def test_trailer_signed_off_by(self):
+        sha = self.trailer_commit("change\n\nSigned-off-by: Ferdinand Madeup <pangolin@example.com>")
+        p = self.run_check()
+        self.assertEqual(p.returncode, 1)
+        self.assertIn(f"commit {sha}: trailer Signed-off-by\n", p.stdout)
+        self.assertNotIn("Co-authored-by", p.stdout)
+        self.check_trailers(p)
+
+    def test_trailer_mid_message_other_case(self):
+        sha = self.trailer_commit("change\n\n   cO-AuThOrEd-By: Ferdinand Madeup <pangolin@example.com>\n\nmore text")
+        p = self.run_check()
+        self.assertEqual(p.returncode, 1)
+        self.assertIn(f"commit {sha}: trailer Co-authored-by\n", p.stdout)
+        self.check_trailers(p)
+
+    def test_trailer_both_keys_one_repeated(self):
+        sha = self.trailer_commit(
+            "change\n\nCo-authored-by: Ferdinand Madeup <pangolin@example.com>\n"
+            "Signed-off-by: Ferdinand Madeup <pangolin@example.com>\n"
+            "co-authored-by: Ferdinand Madeup <pangolin@example.com>")
+        p = self.run_check()
+        self.assertEqual(p.returncode, 1)
+        lines = [l for l in p.stdout.splitlines() if l.startswith("commit ")]
+        self.assertEqual(lines, [f"commit {sha}: trailer Co-authored-by",
+                                 f"commit {sha}: trailer Signed-off-by"])
+        self.assertIn("2 matches in 0 files and 1 commits", p.stderr)
+        self.check_trailers(p)
+
+    def test_trailer_near_misses_clean(self):
+        self.trailer_commit(
+            "change\n\nCo-authored-by Ferdinand Madeup\nSigned-off-by : Ferdinand Madeup\n"
+            "see Co-authored-by: Ferdinand Madeup\nCoauthored-by: Ferdinand Madeup")
+        p = self.run_check()
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("no matches", p.stderr)
+
+    def test_trailer_older_commit(self):
+        sha = self.trailer_commit("old\n\nSigned-off-by: Ferdinand Madeup <pangolin@example.com>")
+        self.write("b.txt", "x\n")
+        self.commit("newer clean commit")
+        p = self.run_check()
+        self.assertEqual(p.returncode, 1)
+        self.assertIn(f"commit {sha}: trailer Signed-off-by", p.stdout)
+
+    def test_trailer_other_branch_ignored(self):
+        self.git("checkout", "-q", "-b", "other")
+        self.trailer_commit("x\n\nCo-authored-by: Ferdinand Madeup <pangolin@example.com>")
+        self.git("checkout", "-q", "-")
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_trailer_unset_term_file(self):
+        self.trailer_commit("x\n\nCo-authored-by: Ferdinand Madeup <pangolin@example.com>")
+        p = self.run_check(terms_path=None)
+        self.assertEqual(p.returncode, 2)
+        self.assertNotIn("trailer", p.stdout)
+
+    def test_trailer_keys_direct(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        self.addCleanup(sys.path.remove, str(SCRIPT.parent))
+        from check_forbidden_terms import trailer_keys
+        self.assertEqual(trailer_keys(""), [])
+        self.assertEqual(trailer_keys("Co-authored-by: A"), ["Co-authored-by"])
+        self.assertEqual(trailer_keys("x\r\nSIGNED-OFF-BY: A\r\n"), ["Signed-off-by"])
+        self.assertEqual(trailer_keys("x\r\n  signed-off-by: A\r\nCo-Authored-By: B\r\nSigned-off-by: C"),
+                         ["Co-authored-by", "Signed-off-by"])
+        self.assertEqual(trailer_keys("Co-authored-by A\nSigned-off-by : A\nx Co-authored-by: A"), [])
+
     def test_setup_not_a_git_repo(self):
         plain = self.out / "plain"
         plain.mkdir()
