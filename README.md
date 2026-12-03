@@ -125,16 +125,16 @@ python -m opamibench score predictions/opami-protect.jsonl predictions/aws-compr
 
 | System | Install | You also need |
 |---|---|---|
-| `presidio`, `presidio-org` | `pip install -e .[presidio]` and the spaCy models below | |
-| `urchade`, `nuner`, `knowledgator` | `pip install -e .[gliner]` | |
-| `fastino` | `pip install -e .[gliner2]` | |
-| `pplx`, `superclinical`, `openmed` | `pip install -e .[hf]` | |
-| `protegrity` | `pip install -e .[hf]` | A Hugging Face token (`HF_TOKEN`) for an account that accepted the Protegrity-PII licence (gated repo) |
-| `bardsai` | `pip install -e .[onnx]` | |
-| `openai-privacy-filter` | `pip install -e .[hf]` and `pip install "opf @ git+https://github.com/openai/privacy-filter@f7f00ca7fb869683eb732c010299d901457f19c3"` | |
-| `google-dlp` | `pip install -e .[google]` | `GOOGLE_CLOUD_PROJECT`, application-default credentials |
+| `presidio`, `presidio-org` | `pip install -e ".[presidio]"` and the spaCy models below | |
+| `urchade`, `nuner`, `knowledgator` | `pip install -e ".[gliner]"` | |
+| `fastino` | `pip install -e ".[gliner2]"` | |
+| `pplx`, `superclinical`, `openmed` | `pip install -e ".[hf]"` | |
+| `protegrity` | `pip install -e ".[hf]"` | A Hugging Face token (`HF_TOKEN`) for an account that accepted the Protegrity-PII licence (gated repo) |
+| `bardsai` | `pip install -e ".[onnx]"` | |
+| `openai-privacy-filter` | `pip install -e ".[hf]"` and `pip install "opf @ git+https://github.com/openai/privacy-filter@f7f00ca7fb869683eb732c010299d901457f19c3"` | |
+| `google-dlp` | `pip install -e ".[google]"` | `GOOGLE_CLOUD_PROJECT`, application-default credentials |
 | `azure-ai-language` | nothing | `AZURE_LANGUAGE_ENDPOINT`, `AZURE_LANGUAGE_KEY`; `AZURE_LANGUAGE_ENDPOINT` must be https (http only for localhost or 127.0.0.1). Redirects are not followed |
-| `aws-comprehend` | `pip install -e .[aws]` | AWS credentials and a region |
+| `aws-comprehend` | `pip install -e ".[aws]"` | AWS credentials and a region |
 | `opami-protect` | nothing | `OPAMI_API_KEY`; `OPAMI_API_URL` defaults to `https://api-protect.opami.ai` and must be https (http only for localhost or 127.0.0.1); `OPAMI_MODEL` defaults to `protect-v1`. Redirects are not followed |
 
 spaCy models for Presidio: `python -m spacy download en_core_web_lg` and the same for `es_core_news_lg`, `fr_core_news_lg`, `pt_core_news_lg` and `xx_ent_wiki_sm`.
