@@ -159,6 +159,8 @@ class AzureEndpoint(unittest.TestCase):
 
     def test_refused_message(self):
         for u in BAD:
+            if not u:  # an empty endpoint counts as not set (R-41); see tests/test_adapter_errors.py
+                continue
             with self.subTest(url=u):
                 env = {'AZURE_LANGUAGE_ENDPOINT': u, 'AZURE_LANGUAGE_KEY': KEY}
                 with mock.patch.object(systems, '_post') as post, mock.patch('urllib.request.urlopen') as uo, \
