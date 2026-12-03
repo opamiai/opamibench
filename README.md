@@ -133,7 +133,7 @@ python -m opamibench score predictions/opami-protect.jsonl predictions/aws-compr
 | `bardsai` | `pip install -e .[onnx]` | |
 | `openai-privacy-filter` | `pip install -e .[hf]` and `pip install "opf @ git+https://github.com/openai/privacy-filter@f7f00ca7fb869683eb732c010299d901457f19c3"` | |
 | `google-dlp` | `pip install -e .[google]` | `GOOGLE_CLOUD_PROJECT`, application-default credentials |
-| `azure-ai-language` | nothing | `AZURE_LANGUAGE_ENDPOINT`, `AZURE_LANGUAGE_KEY` |
+| `azure-ai-language` | nothing | `AZURE_LANGUAGE_ENDPOINT`, `AZURE_LANGUAGE_KEY`; `AZURE_LANGUAGE_ENDPOINT` must be https (http only for localhost or 127.0.0.1). Redirects are not followed |
 | `aws-comprehend` | `pip install -e .[aws]` | AWS credentials and a region |
 | `opami-protect` | nothing | `OPAMI_API_KEY`; `OPAMI_API_URL` defaults to `https://api-protect.opami.ai` and must be https (http only for localhost or 127.0.0.1); `OPAMI_MODEL` defaults to `protect-v1`. Redirects are not followed |
 

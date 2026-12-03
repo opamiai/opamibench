@@ -76,14 +76,14 @@ class OpamiUrl(unittest.TestCase):
         self.assertTrue(any(isinstance(h, systems._RefuseRedirect) for h in opener.handlers))
 
 
-def serve(test, handle):
+def serve(test, handle, header='Authorization'):
     """Start a server on 127.0.0.1 (free port) that records requests; handle(handler) answers them."""
     seen = []
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             self.rfile.read(int(self.headers.get('Content-Length', 0)))
-            seen.append((self.path, self.headers.get('Authorization')))
+            seen.append((self.path, self.headers.get(header)))
             handle(self)
 
         do_GET = do_POST
@@ -144,24 +144,117 @@ class OpamiRedirect(unittest.TestCase):
         self.assertEqual(seen, [('/v1/detect', f'Bearer {KEY}')])
 
 
-class AzureUnchanged(unittest.TestCase):
-    def test_post_without_opener_uses_urlopen(self):
-        resp = mock.MagicMock()
-        resp.__enter__.return_value.read.return_value = b'{"ok": 1}'
-        with mock.patch.object(systems.urllib.request, 'urlopen', return_value=resp) as uo:
-            self.assertEqual(systems._post('https://example.invalid/x', {}, {'A': 'b'}), {'ok': 1})
-        uo.assert_called_once()
+AZ_CFG = {'api_version': 'v1', 'max_chars': 100, 'language_map': {}, 'languages': ['en'], 'model_version': 'm'}
+AZ_RESULT = {'results': {'documents': [{'id': '1', 'entities': [{'offset': 0, 'length': 3}]}]}}
+AZ_ALLOWED = ['https://host', 'HTTPS://host/', 'http://localhost', 'http://LOCALHOST:8080', 'http://127.0.0.1:8000/']
 
-    def test_azure_calls_post_without_opener(self):
-        cfg = {'api_version': 'v', 'max_chars': 100, 'language_map': {}, 'languages': ['en'], 'model_version': 'm'}
-        env = {'AZURE_LANGUAGE_ENDPOINT': 'https://example.invalid', 'AZURE_LANGUAGE_KEY': 'k'}
-        result = {'results': {'documents': [{'entities': [{'offset': 0, 'length': 2}]}]}}
+
+class AzureEndpoint(unittest.TestCase):
+    def test_refused_before_key_is_read(self):
+        for u in BAD:
+            with self.subTest(url=u):
+                with mock.patch.dict(os.environ, {'AZURE_LANGUAGE_ENDPOINT': u}, clear=True):
+                    with self.assertRaises(SystemExit):
+                        systems.azure(AZ_CFG)
+
+    def test_refused_message(self):
+        for u in BAD:
+            with self.subTest(url=u):
+                env = {'AZURE_LANGUAGE_ENDPOINT': u, 'AZURE_LANGUAGE_KEY': KEY}
+                with mock.patch.object(systems, '_post') as post, mock.patch('urllib.request.urlopen') as uo, \
+                        mock.patch.dict(os.environ, env, clear=True):
+                    with self.assertRaises(SystemExit) as cm:
+                        systems.azure(AZ_CFG)
+                    post.assert_not_called()
+                    uo.assert_not_called()
+                msg = str(cm.exception)
+                self.assertIn('AZURE_LANGUAGE_ENDPOINT', msg)
+                self.assertIn('https://', msg)
+                self.assertIn(repr(u), msg)
+                self.assertNotIn(KEY, msg)
+
+    def test_allowed(self):
+        for u in AZ_ALLOWED:
+            with self.subTest(url=u):
+                env = {'AZURE_LANGUAGE_ENDPOINT': u, 'AZURE_LANGUAGE_KEY': KEY}
+                with mock.patch.dict(os.environ, env, clear=True), \
+                        mock.patch.object(systems, '_post', return_value=AZ_RESULT) as post:
+                    self.assertEqual(systems.azure(AZ_CFG)('abcdef', 'en'), [[0, 3]])
+                post.assert_called_once()
+                url, _body, headers = post.call_args.args
+                self.assertEqual(url, u.rstrip('/') + '/language/:analyze-text?api-version=v1')
+                self.assertEqual(headers, {'Ocp-Apim-Subscription-Key': KEY})
+
+    def test_opener_refuses_redirects(self):
+        env = {'AZURE_LANGUAGE_ENDPOINT': 'https://host', 'AZURE_LANGUAGE_KEY': KEY}
         with mock.patch.dict(os.environ, env, clear=True), \
-                mock.patch.object(systems, '_post', return_value=result) as post:
-            self.assertEqual(systems.azure(cfg)('ab', 'en'), [[0, 2]])
-        post.assert_called_once()
-        self.assertNotIn('opener', post.call_args.kwargs)
-        self.assertEqual(len(post.call_args.args), 3)
+                mock.patch.object(systems, '_post', return_value=AZ_RESULT) as post:
+            systems.azure(AZ_CFG)('abcdef', 'en')
+        opener = post.call_args.kwargs['opener']
+        self.assertTrue(any(isinstance(h, systems._RefuseRedirect) and h.name == 'AZURE_LANGUAGE_ENDPOINT'
+                            for h in opener.handlers))
+
+
+class AzureRedirect(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(urllib.request, 'getproxies', return_value={})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_redirect_refused(self):
+        hdr = 'Ocp-Apim-Subscription-Key'
+        for code in (301, 302, 303, 307, 308):
+            with self.subTest(code=code):
+                target, target_seen = serve(self, lambda h: reply(h, 200, b'{}'), header=hdr)
+                source, source_seen = serve(
+                    self, lambda h, code=code: reply(h, code, headers=[('Location', target + '/x')]), header=hdr)
+                env = {'AZURE_LANGUAGE_ENDPOINT': source, 'AZURE_LANGUAGE_KEY': KEY}
+                with mock.patch.dict(os.environ, env, clear=True):
+                    predict = systems.azure(AZ_CFG)
+                    with self.assertRaises(SystemExit) as cm:
+                        predict('abcdef', 'en')
+                msg = str(cm.exception)
+                self.assertIn('redirect', msg)
+                self.assertIn(str(code), msg)
+                self.assertIn('AZURE_LANGUAGE_ENDPOINT', msg)
+                self.assertNotIn(KEY, msg)
+                self.assertEqual(len(source_seen), 1)
+                self.assertEqual(source_seen[0][1], KEY)
+                self.assertEqual(target_seen, [])
+
+    def test_no_redirect(self):
+        body = json.dumps(AZ_RESULT).encode()
+        source, seen = serve(self, lambda h: reply(h, 200, body, [('Content-Type', 'application/json')]),
+                             header='Ocp-Apim-Subscription-Key')
+        env = {'AZURE_LANGUAGE_ENDPOINT': source, 'AZURE_LANGUAGE_KEY': KEY}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(systems.azure(AZ_CFG)('abcdef', 'en'), [[0, 3]])
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(seen[0][1], KEY)
+
+
+class OpamiMessagesUnchanged(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(urllib.request, 'getproxies', return_value={})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_url_message(self):
+        with self.assertRaises(SystemExit) as cm:
+            systems._check_opami_url('http://example.com')
+        self.assertEqual(str(cm.exception), "OPAMI_API_URL must start with https:// "
+                         "(http only for localhost or 127.0.0.1), got 'http://example.com'")
+
+    def test_redirect_message(self):
+        target, _ = serve(self, lambda h: reply(h, 200, b'{}'))
+        source, _ = serve(self, lambda h: reply(h, 302, headers=[('Location', target + '/v1/detect')]))
+        with mock.patch.dict(os.environ, {'OPAMI_API_URL': source, 'OPAMI_API_KEY': KEY}, clear=True):
+            predict = systems.opami({})
+            with self.assertRaises(SystemExit) as cm:
+                predict('x', 'en')
+        self.assertEqual(str(cm.exception), f"OPAMI_API_URL answered with a redirect (302) to '{target}/v1/detect'. "
+                         "Redirects are not followed, so the API key is not sent again. "
+                         "Set OPAMI_API_URL to the final https URL.")
 
 
 if __name__ == '__main__':

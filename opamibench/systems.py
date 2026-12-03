@@ -304,8 +304,12 @@ def google_dlp(cfg):
 
 
 def azure(cfg):
-    """Needs AZURE_LANGUAGE_ENDPOINT and AZURE_LANGUAGE_KEY."""
-    endpoint, key = os.environ['AZURE_LANGUAGE_ENDPOINT'].rstrip('/'), os.environ['AZURE_LANGUAGE_KEY']
+    """Needs AZURE_LANGUAGE_ENDPOINT and AZURE_LANGUAGE_KEY. The endpoint must be https (http only for localhost or 127.0.0.1); it is checked before the key is read. Redirects are not followed, so the key goes only to AZURE_LANGUAGE_ENDPOINT."""
+    raw = os.environ['AZURE_LANGUAGE_ENDPOINT']
+    _check_https_url('AZURE_LANGUAGE_ENDPOINT', raw)
+    endpoint = raw.rstrip('/')
+    key = os.environ['AZURE_LANGUAGE_KEY']
+    opener = urllib.request.build_opener(_RefuseRedirect('AZURE_LANGUAGE_ENDPOINT'))
     url = f"{endpoint}/language/:analyze-text?api-version={cfg['api_version']}"
     size = cfg['max_chars']
 
@@ -329,7 +333,7 @@ def azure(cfg):
                             'parameters': {'modelVersion': cfg['model_version'], 'domain': 'none', 'piiCategories': ['All'],
                                            'loggingOptOut': True, 'stringIndexType': 'UnicodeCodePoint'},
                             'analysisInput': {'documents': [{'id': '1', 'language': code, 'text': piece}]}},
-                      {'Ocp-Apim-Subscription-Key': key})
+                      {'Ocp-Apim-Subscription-Key': key}, opener=opener)
             (doc,) = r['results']['documents']
             if doc.get('warnings'):
                 raise Unsupported('service warning')
@@ -354,7 +358,7 @@ def comprehend(cfg):
 LOCAL_HOSTS = ('localhost', '127.0.0.1')
 
 
-def _check_opami_url(url):
+def _check_https_url(name, url):
     """Exit unless url is https, or http to localhost / 127.0.0.1 (local testing)."""
     try:
         parts = urlsplit(url)
@@ -363,16 +367,23 @@ def _check_opami_url(url):
         scheme, host = '', None
     if host and (scheme == 'https' or (scheme == 'http' and host in LOCAL_HOSTS)):
         return
-    raise SystemExit(f'OPAMI_API_URL must start with https:// (http only for localhost or 127.0.0.1), got {url!r}')
+    raise SystemExit(f'{name} must start with https:// (http only for localhost or 127.0.0.1), got {url!r}')
+
+
+def _check_opami_url(url):
+    return _check_https_url('OPAMI_API_URL', url)
 
 
 class _RefuseRedirect(urllib.request.HTTPRedirectHandler):
-    """Never follow a redirect, so the API key is sent only to OPAMI_API_URL."""
+    """Never follow a redirect, so the API key is sent only to the configured URL."""
+    def __init__(self, name='OPAMI_API_URL'):
+        self.name = name
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         fp.close()
         raise SystemExit(
-            f'OPAMI_API_URL answered with a redirect ({code}) to {newurl!r}. Redirects are not followed, '
-            'so the API key is not sent again. Set OPAMI_API_URL to the final https URL.')
+            f'{self.name} answered with a redirect ({code}) to {newurl!r}. Redirects are not followed, '
+            f'so the API key is not sent again. Set {self.name} to the final https URL.')
 
 
 def opami(cfg):
