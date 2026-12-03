@@ -12,6 +12,7 @@ import importlib
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 from pathlib import Path
@@ -272,18 +273,41 @@ def presidio(cfg):
 
 # --- cloud services ------------------------------------------------------------
 
-def _post(url, body, headers, opener=None):
+def _need(name, system, hint=''):
+    """The value of environment variable `name`; stop with one line if it is not set or empty."""
+    value = os.environ.get(name, '')
+    if not value.strip():
+        raise SystemExit(f'{system} needs the environment variable {name}, which is not set.{hint}')
+    return value
+
+
+def _post(url, body, headers, opener=None, *, service=None, key_name=None):
     req = urllib.request.Request(url, json.dumps(body).encode(), {'Content-Type': 'application/json', **headers})
-    with (opener.open(req, timeout=90) if opener else urllib.request.urlopen(req, timeout=90)) as r:
-        return json.loads(r.read())
+    try:
+        with (opener.open(req, timeout=90) if opener else urllib.request.urlopen(req, timeout=90)) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        code = e.code
+        e.close()
+        service = service or 'the API'
+        if code in (401, 403):
+            whose = f' in {key_name}' if key_name else ''
+            extra = ' Keys come from https://console.opami.ai.' if key_name == 'OPAMI_API_KEY' else ''
+            raise SystemExit(f'{service} refused the key{whose} (HTTP {code}). '
+                             f'Check the key and run the same command again.{extra}') from None
+        if code == 429:
+            raise SystemExit(f'{service} rate limit hit (HTTP 429). Lines already written are kept; '
+                             f'run the same command again to resume.') from None
+        raise
 
 
 def google_dlp(cfg):
     """Needs GOOGLE_CLOUD_PROJECT and application-default credentials (gcloud auth application-default login)."""
+    project = _need('GOOGLE_CLOUD_PROJECT', 'google-dlp')
     import google.auth
     from google.auth.transport.requests import AuthorizedSession
     creds, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/cloud-platform'])
-    session, project = AuthorizedSession(creds), os.environ['GOOGLE_CLOUD_PROJECT']
+    session = AuthorizedSession(creds)
     url = f'https://dlp.googleapis.com/v2/projects/{project}/locations/global/content:inspect'
     types, n = cfg['info_types'], cfg['info_types_per_request']
 
@@ -305,10 +329,10 @@ def google_dlp(cfg):
 
 def azure(cfg):
     """Needs AZURE_LANGUAGE_ENDPOINT and AZURE_LANGUAGE_KEY. The endpoint must be https (http only for localhost or 127.0.0.1); it is checked before the key is read. Redirects are not followed, so the key goes only to AZURE_LANGUAGE_ENDPOINT."""
-    raw = os.environ['AZURE_LANGUAGE_ENDPOINT']
+    raw = _need('AZURE_LANGUAGE_ENDPOINT', 'azure-ai-language')
     _check_https_url('AZURE_LANGUAGE_ENDPOINT', raw)
     endpoint = raw.rstrip('/')
-    key = os.environ['AZURE_LANGUAGE_KEY']
+    key = _need('AZURE_LANGUAGE_KEY', 'azure-ai-language')
     opener = urllib.request.build_opener(_RefuseRedirect('AZURE_LANGUAGE_ENDPOINT'))
     url = f"{endpoint}/language/:analyze-text?api-version={cfg['api_version']}"
     size = cfg['max_chars']
@@ -333,7 +357,8 @@ def azure(cfg):
                             'parameters': {'modelVersion': cfg['model_version'], 'domain': 'none', 'piiCategories': ['All'],
                                            'loggingOptOut': True, 'stringIndexType': 'UnicodeCodePoint'},
                             'analysisInput': {'documents': [{'id': '1', 'language': code, 'text': piece}]}},
-                      {'Ocp-Apim-Subscription-Key': key}, opener=opener)
+                      {'Ocp-Apim-Subscription-Key': key}, opener=opener,
+                      service='Azure AI Language', key_name='AZURE_LANGUAGE_KEY')
             (doc,) = r['results']['documents']
             if doc.get('warnings'):
                 raise Unsupported('service warning')
@@ -390,12 +415,13 @@ def opami(cfg):
     """Needs OPAMI_API_KEY. OPAMI_API_URL defaults to the public API and must be https (http only for localhost or 127.0.0.1); it is checked before the key is read. Redirects are not followed, so the key goes only to OPAMI_API_URL. OPAMI_MODEL defaults to protect-v1, the model of the published run."""
     url = os.environ.get('OPAMI_API_URL', 'https://api-protect.opami.ai')
     _check_opami_url(url)
-    key = os.environ['OPAMI_API_KEY']
+    key = _need('OPAMI_API_KEY', 'opami-protect',
+                ' Get a key at https://console.opami.ai, then set OPAMI_API_KEY and run the same command again.')
     model = os.environ.get('OPAMI_MODEL', 'protect-v1')
     opener = urllib.request.build_opener(_RefuseRedirect)
     return lambda text, lang: [[d['start'], d['end']] for d in _post(
         url.rstrip('/') + '/v1/detect', {'model': model, 'text': text}, {'Authorization': f'Bearer {key}'},
-        opener=opener)['detections']]
+        opener=opener, service='the Opami Protect API', key_name='OPAMI_API_KEY')['detections']]
 
 
 def _by_set(table, part):
