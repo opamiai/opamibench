@@ -90,14 +90,23 @@ def cmd_score_public(args):
 def cmd_score(args):
     if getattr(args, 'public', None):
         return cmd_score_public(args)
-    docs = {k: d for k, d in load_data(args.sets or SETS).items() if not args.lang or d['lang'] == args.lang}
+    everything = load_data(SETS)
+    loaded = {}
+    for path in args.predictions:  # check against all nine sets before anything narrows them
+        loaded[path] = read_predictions(path)
+        try:
+            check_predictions(path, loaded[path], everything)
+        except ValueError as e:
+            raise SystemExit(str(e))
+    wanted = set(args.sets or SETS)
+    docs = {k: d for k, d in everything.items() if k[0] in wanted and (not args.lang or d['lang'] == args.lang)}
     if args.same_docs_as:  # compare like with like: only documents that system returned results for
         ref = read_predictions(args.same_docs_as)
         docs = {k: d for k, d in docs.items() if 'spans' in ref.get(k, {})}
     out = {}
     for path in args.predictions:
         name = Path(path).stem
-        preds = {k: v for k, v in read_predictions(path).items() if k in docs}
+        preds = {k: v for k, v in loaded[path].items() if k in docs}
         out[name] = score(preds, docs)
         if args.lang:  # one language: the en/other split adds nothing
             out[name] = [r for r in out[name] if r['language_group'] == 'all']

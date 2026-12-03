@@ -119,6 +119,34 @@ def read_predictions(path):
     return preds
 
 
+def check_predictions(path, preds, docs):
+    """Stop with a clear message on rows for unknown documents, then on the first bad span."""
+    unknown = [k for k in preds if k not in docs]
+    if unknown:
+        s, i = min(unknown, key=repr)
+        raise ValueError(f'{path}: {len(unknown)} predictions match no OpamiBench document, '
+                         f'e.g. set {s!r}, id {i!r}')
+    for (s, i), row in preds.items():
+        if 'spans' not in row:
+            continue
+        doc = docs[(s, i)]
+        length = len(doc['text']) if 'text' in doc else doc['text_length']
+        spans = row['spans']
+        bad = None
+        if not isinstance(spans, list):
+            bad = spans
+        else:
+            for span in spans:
+                if not (isinstance(span, list) and len(span) == 2
+                        and all(type(x) is int for x in span) and 0 <= span[0] < span[1] <= length):
+                    bad = span
+                    break
+            else:
+                continue
+        raise ValueError(f'{path}: bad span {bad!r} in set {s!r}, id {i!r}: a span is [start, end], '
+                         f'two ints with 0 <= start < end <= {length}')
+
+
 def score(preds, docs):
     """Returns rows per set and language group (all / en / other), plus pooled rows.
 
