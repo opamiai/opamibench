@@ -10,7 +10,7 @@ We built OpamiBench to test Opami Protect, our own privacy model. Opami Protect 
 
 ## The results
 
-OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. Each tool read the same documents. We ran them in November 2026.
+OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. Each tool read the same documents. We ran them in November and December 2026.
 
 | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---:|---:|---:|---:|
@@ -18,6 +18,7 @@ OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labell
 | Fastino GLiNER2-PII | 68.1% | 74.5% | 56.6% | 113.5 |
 | GLiNER multi-PII (urchade) | 68.0% | 72.5% | 46.3% | 170.5 |
 | Perplexity pplx-pii-masking | 59.5% | 62.5% | 92.2% | 10.2 |
+| Protegrity-PII | 54.5% | 64.5% | 86.6% | 19.0 |
 | bards.ai EU PII | 53.7% | 63.9% | 78.6% | 33.5 |
 | Google Cloud DLP | 40.5% | 47.2% | 76.2% | 28.0 |
 | Knowledgator GLiNER-PII large | 39.4% | 42.8% | 80.9% | 18.5 |
@@ -53,6 +54,7 @@ The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es
 | GLiNER multi-PII (urchade) | 82.0% | 84.3% | 76.2% | 87.7 |
 | Fastino GLiNER2-PII | 80.2% | 82.3% | 91.6% | 25.1 |
 | Perplexity pplx-pii-masking | 72.2% | 74.0% | 97.6% | 5.7 |
+| Protegrity-PII | 70.2% | 76.0% | 99.4% | 1.5 |
 | bards.ai EU PII | 61.7% | 72.4% | 97.4% | 6.2 |
 | OpenMed SuperClinical Large | 60.0% | 71.0% | 92.7% | 17.1 |
 | Azure AI Language | 58.5% | 64.3% | 90.3% | 20.8 |
@@ -67,6 +69,19 @@ The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es
 | OpenMed privacy-filter multilingual | 48.2% | 66.5% | 99.0% | 1.9 |
 
 Precision and false positives here cover the 87 documents outside `ai4p128`.
+
+### Protegrity-PII and its 7 languages
+
+Protegrity-PII reads 7 languages (English, Spanish, Portuguese, German, French, Italian, Dutch). On the 790 documents in those languages, and on the 542 of them outside the court sets:
+
+| Documents | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
+|---|---|---:|---:|---:|---:|
+| 790 in its 7 languages | Protegrity-PII | 57.8% | 68.2% | 75.9% | 23.8 |
+| | Opami Protect | 86.4% | 94.1% | 68.2% | 53.5 |
+| 542 in its 7 languages, court sets left out | Protegrity-PII | 64.0% | 71.9% | 98.7% | 2.9 |
+| | Opami Protect | 97.7% | 99.3% | 96.4% | 13.4 |
+
+Protegrity-PII, © Protegrity. We ran revision 4a19abe5 on 2 December 2026 under its licence, which allows non-commercial use including benchmarking with this credit. This repository ships its outputs, not the model.
 
 ### What each number means
 
@@ -114,6 +129,7 @@ python -m opamibench score predictions/opami-protect.jsonl predictions/aws-compr
 | `urchade`, `nuner`, `knowledgator` | `pip install -e .[gliner]` | |
 | `fastino` | `pip install -e .[gliner2]` | |
 | `pplx`, `superclinical`, `openmed` | `pip install -e .[hf]` | |
+| `protegrity` | `pip install -e .[hf]` | A Hugging Face token (`HF_TOKEN`) for an account that accepted the Protegrity-PII licence (gated repo) |
 | `bardsai` | `pip install -e .[onnx]` | |
 | `openai-privacy-filter` | `pip install -e .[hf]` and `pip install "opf @ git+https://github.com/openai/privacy-filter@f7f00ca7fb869683eb732c010299d901457f19c3"` | |
 | `google-dlp` | `pip install -e .[google]` | `GOOGLE_CLOUD_PROJECT`, application-default credentials |

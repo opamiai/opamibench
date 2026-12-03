@@ -2245,5 +2245,11 @@
  },
  "opami-protect": {
   "family": "opami"
+ },
+ "protegrity": {
+  "family": "hf",
+  "repo": "Protegrity/protegrity-pii",
+  "revision": "4a19abe51d10b711bbc766d1300dbc744ce2dde4",
+  "license": "protegrity-pii-license (non-commercial; benchmarking allowed with the credit \"Protegrity-PII, © Protegrity\")"
  }
 }

@@ -14,4 +14,6 @@ opamibench/systems.json and does not redistribute them.
 
 The four public test sets (PII Arena English and multilingual by Quakeer444, REDACT by guneeshv on Hugging Face, Tonic PrivacyBench v2.5 by Tonic.ai) keep their makers' licences and terms and are not redistributed here. predictions/public/ holds only character offsets and document ids of tool outputs.
 
+Protegrity-PII, © Protegrity. predictions/protegrity.jsonl holds the outputs of Protegrity/protegrity-pii (revision 4a19abe5), made under its licence, which allows non-commercial use including benchmarking with this credit. The model is not redistributed here.
+
 Court judgment texts: (c) ECHR-CEDH, HUDOC (https://hudoc.echr.coe.int). Not redistributed; `fetch-court` downloads them.
