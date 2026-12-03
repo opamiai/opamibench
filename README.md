@@ -323,4 +323,4 @@ The European Court of Human Rights allows reproduction of its judgments only for
 
 ## Tell us
 
-If your numbers differ from ours, publish them, and open an issue so we can look. Anyone may test Opami Protect and publish the result, with no review by us. For a key to the Opami Protect API, register at [console.opami.ai](https://console.opami.ai).
+If your numbers differ from ours, publish them, and open an issue so we can look. To submit a tool's outputs or a correction, see [`CONTRIBUTING.md`](CONTRIBUTING.md); to report a security, licence or data problem privately, see [`SECURITY.md`](SECURITY.md). Anyone may test Opami Protect and publish the result, with no review by us. For a key to the Opami Protect API, register at [console.opami.ai](https://console.opami.ai).
