@@ -217,6 +217,11 @@ def cmd_run(args):
         if any('text' not in d for d in docs):  # before the output file or the system is touched
             print(FETCH_MESSAGE, file=sys.stderr)
             raise SystemExit(2)
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        print(f'cannot create the output folder {out.parent}: {e.strerror}', file=sys.stderr)
+        raise SystemExit(2)
     done = read_done(out) if out.exists() else set()  # resume: keep what is there, run the rest
     if getattr(args, 'public', None):
         return cmd_run_public(args, out, done)
