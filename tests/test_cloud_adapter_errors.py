@@ -213,7 +213,7 @@ class RunEndToEnd(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'out.jsonl'
             calls = []
-            msg = self.run_cmd('google-dlp', path, dlp_modules([200] * (per_doc * 1 + per_doc - 1) + [429], calls), env)
+            msg = self.run_cmd('google-dlp', path, dlp_modules([200] * per_doc + [429], calls), env)
             self.assertIn('HTTP 429', msg)
             self.assertEqual(len(path.read_text().splitlines()), 1)
             calls2 = []
