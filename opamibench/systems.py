@@ -301,6 +301,16 @@ def _post(url, body, headers, opener=None, *, service=None, key_name=None):
         raise
 
 
+def _dlp_status(code):
+    """Stop with one line on a refused call or a rate limit from Google Cloud DLP; other codes pass."""
+    if code in (401, 403):
+        raise SystemExit(f'Google Cloud DLP refused the credentials (HTTP {code}). Check application-default '
+                         f'credentials, GOOGLE_CLOUD_PROJECT and that the DLP API is enabled, then run the same command again.')
+    if code == 429:
+        raise SystemExit('Google Cloud DLP rate limit hit (HTTP 429). Lines already written are kept; '
+                         'run the same command again to resume.')
+
+
 def google_dlp(cfg):
     """Needs GOOGLE_CLOUD_PROJECT and application-default credentials (gcloud auth application-default login)."""
     project = _need('GOOGLE_CLOUD_PROJECT', 'google-dlp')
@@ -317,6 +327,7 @@ def google_dlp(cfg):
             r = session.post(url, json={'item': {'value': text}, 'inspectConfig': {
                 'infoTypes': [{'name': t} for t in types[i:i + n]], 'minLikelihood': cfg['min_likelihood'],
                 'includeQuote': False, 'limits': {'maxFindingsPerRequest': cfg['max_findings_per_request']}}}, timeout=90)
+            _dlp_status(r.status_code)
             r.raise_for_status(); result = r.json().get('result', {})
             if result.get('findingsTruncated'):
                 raise Unsupported('findings truncated')
@@ -367,15 +378,51 @@ def azure(cfg):
     return predict
 
 
+_AWS_NO_REGION = ('aws-comprehend needs an AWS region. Set AWS_DEFAULT_REGION (for example us-east-1), '
+                  'then run the same command again.')
+_AWS_NO_CREDENTIALS = ('aws-comprehend found no AWS credentials. Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, '
+                       'or AWS_PROFILE, then run the same command again.')
+
+
+def _comprehend_error(e):
+    """Stop with one line for the known Amazon Comprehend error codes; return for any other code."""
+    try:
+        code = e.response.get('Error', {}).get('Code', '')
+    except AttributeError:
+        return
+    if code in ('ThrottlingException', 'TooManyRequestsException'):
+        raise SystemExit(f'Amazon Comprehend rate limit hit ({code}). Lines already written are kept; '
+                         f'run the same command again to resume.') from None
+    if code == 'AccessDeniedException':
+        raise SystemExit('Amazon Comprehend refused the credentials (AccessDeniedException). Check that the AWS '
+                         'identity in use is allowed comprehend:DetectPiiEntities, then run the same command again.') from None
+    if code == 'UnrecognizedClientException':
+        raise SystemExit('Amazon Comprehend refused the credentials (UnrecognizedClientException). Check '
+                         'AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN, or AWS_PROFILE, '
+                         'then run the same command again.') from None
+
+
 def comprehend(cfg):
     """Needs AWS credentials (any boto3 method) and a region, e.g. AWS_DEFAULT_REGION=us-east-1."""
     import boto3
-    client = boto3.client('comprehend')
+    from botocore.exceptions import ClientError, NoCredentialsError, NoRegionError
+    try:
+        client = boto3.client('comprehend')
+    except NoRegionError:
+        raise SystemExit(_AWS_NO_REGION) from None
 
     def predict(text, lang):
         if lang not in cfg['languages'] or len(text.encode()) > cfg['max_bytes']:
             raise Unsupported(f'language {lang} or size')
-        r = client.detect_pii_entities(Text=text, LanguageCode=lang)
+        try:
+            r = client.detect_pii_entities(Text=text, LanguageCode=lang)
+        except NoCredentialsError:
+            raise SystemExit(_AWS_NO_CREDENTIALS) from None
+        except NoRegionError:
+            raise SystemExit(_AWS_NO_REGION) from None
+        except ClientError as e:
+            _comprehend_error(e)
+            raise
         return [[e['BeginOffset'], e['EndOffset']] for e in r['Entities']]
     return predict
 
