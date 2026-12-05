@@ -286,7 +286,7 @@ def piix(cfg):
     from transformers import AutoTokenizer, XLMRobertaForTokenClassification
     tok = AutoTokenizer.from_pretrained(path)
     device = _device()
-    model = XLMRobertaForTokenClassification.from_pretrained(path, trust_remote_code=False).to(device).eval()
+    model = XLMRobertaForTokenClassification.from_pretrained(path).to(device).eval()
     if model.config.num_labels != len(PIIX_LABELS):
         raise SystemExit(f"{cfg['repo']}: {model.config.num_labels} labels, expected {len(PIIX_LABELS)}")
 
@@ -369,8 +369,7 @@ def bards_word(cfg):
     from transformers import AutoTokenizer, ModernBertForTokenClassification
     tok = AutoTokenizer.from_pretrained(path)
     device = _device()
-    model = ModernBertForTokenClassification.from_pretrained(path, trust_remote_code=False,
-                                                             dtype=torch.float32).to(device).eval()
+    model = ModernBertForTokenClassification.from_pretrained(path, dtype=torch.float32).to(device).eval()
     id2label = {int(k): v for k, v in model.config.id2label.items()}
     types = sorted({v.split('-', 1)[1] for v in id2label.values() if v != 'O'})
     to_type = torch.zeros(len(id2label), len(types) + 1)
