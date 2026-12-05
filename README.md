@@ -6,7 +6,7 @@ The official OpamiBench website, with the results, the method and the data: **[b
 
 This repository holds the test data, the scorer, the settings of each tool we ran, and the raw output of every run. Clone it and you can score our published run on your laptop in about ten seconds, and the court sets score without their texts. You can also run any tool again, ours included, and see whether you get our numbers.
 
-We built OpamiBench to test Opami Protect, our own privacy model. Opami Protect does not catch everything. On this data it misses 8.3% of the private details, and the other tools we ran miss between 31.9% and 69.1%. Check us.
+We built OpamiBench to test Opami Protect, our own privacy model. Opami Protect does not catch everything. On this data it misses 8.3% of the private details, and the other tools we ran miss between 13.8% and 69.1%. Check us.
 
 ## The results
 
@@ -15,11 +15,14 @@ OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labell
 | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---:|---:|---:|---:|
 | Opami Protect (protect-v1) | 91.7% | 96.6% | 81.4% | 45.6 |
+| PIIX-560m (recall=8) | 86.2% | 90.5% | 57.8% | 136.8 |
 | Fastino GLiNER2-PII | 68.1% | 74.5% | 56.6% | 113.5 |
 | GLiNER multi-PII (urchade) | 68.0% | 72.5% | 46.3% | 170.5 |
+| PIIX-560m (default) | 65.9% | 72.8% | 77.4% | 42.6 |
 | Perplexity pplx-pii-masking | 59.5% | 62.5% | 92.2% | 10.2 |
 | Protegrity-PII | 54.5% | 64.5% | 86.6% | 19.0 |
-| bards.ai EU PII | 53.7% | 63.9% | 78.6% | 33.5 |
+| bards.ai EU PII v1 | 53.7% | 63.9% | 78.6% | 33.5 |
+| bards.ai EU PII v3 | 47.1% | 56.5% | 84.6% | 18.4 |
 | Google Cloud DLP | 40.5% | 47.2% | 76.2% | 28.0 |
 | Knowledgator GLiNER-PII large | 39.4% | 42.8% | 80.9% | 18.5 |
 | NuNER Zero | 36.9% | 68.1% | 51.5% | 123.5 |
@@ -51,11 +54,14 @@ The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es
 | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---:|---:|---:|---:|
 | Opami Protect (protect-v1) | 98.0% | 99.2% | 98.1% | 6.9 |
+| PIIX-560m (recall=8) | 86.2% | 89.5% | 86.2% | 48.2 |
 | GLiNER multi-PII (urchade) | 82.0% | 84.3% | 76.2% | 87.7 |
 | Fastino GLiNER2-PII | 80.2% | 82.3% | 91.6% | 25.1 |
+| PIIX-560m (default) | 77.6% | 82.0% | 94.0% | 17.7 |
 | Perplexity pplx-pii-masking | 72.2% | 74.0% | 97.6% | 5.7 |
 | Protegrity-PII | 70.2% | 76.0% | 99.4% | 1.5 |
-| bards.ai EU PII | 61.7% | 72.4% | 97.4% | 6.2 |
+| bards.ai EU PII v3 | 63.6% | 67.9% | 98.7% | 2.6 |
+| bards.ai EU PII v1 | 61.7% | 72.4% | 97.4% | 6.2 |
 | OpenMed SuperClinical Large | 60.0% | 71.0% | 92.7% | 17.1 |
 | Azure AI Language | 58.5% | 64.3% | 90.3% | 20.8 |
 | Presidio, ORG kept | 57.7% | 65.2% | 90.8% | 20.5 |
@@ -69,6 +75,16 @@ The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es
 | OpenMed privacy-filter multilingual | 48.2% | 66.5% | 99.0% | 1.9 |
 
 Precision and false positives here cover the 87 documents outside `ai4p128`.
+
+### PIIX-560m and bards.ai EU PII v3
+
+We ran PIIX-560m (Tracer) and bards.ai EU PII v3 on 4 December 2026. For both we downloaded only the weights, the config and the tokenizer at a pinned revision, and decoded the model output with our own code, following the method on each model card and in the makers' inference code (Apache 2.0, credited in [`NOTICE`](NOTICE)). We did not run the Python files in either model repository.
+
+- **PIIX-560m** has two rows from the same model: its default setting (`recall=0`) and its most cautious one (`recall=8`). It ran through our own wrapper, without Tracer's regex layer for card numbers, IBANs and API keys, so it may do a little better on those than shown here. Its training data is not published, so we cannot say whether it saw data close to any set here.
+- **Where PIIX does well.** On classic PII it is close to Opami Protect or ahead. On Tonic PrivacyBench it fully hides 97.1% at its default setting and 99.0% at recall=8 (Opami Protect 98.2%). On PII Arena at recall=8 it fully hides 98.5% of `pii-arena-en` and 97.5% of `pii-arena-multi`, more than any other tool we ran, Opami Protect included (97.7% and 94.9%), at lower character precision (40.1% and 41.0%, against 52.9% and 49.8%). Most of its gap on OpamiBench is in details outside classic PII, such as times, events, employment details, legal matters and products.
+- **bards.ai EU PII v3** is the current version of the bards.ai model. The v1 row (revision `0e72e19f`, the maker's quantized ONNX file) stays. The v3 model card lists AI4Privacy's openpii-1m among its training data. `ai4p128` comes from another AI4Privacy dataset, which may explain its 97.8% fully hidden there.
+
+The figures on the public test sets for all three are in [`results/public-sets.json`](results/public-sets.json). They have not been run on `redact`.
 
 ### Protegrity-PII and its 7 languages
 
@@ -131,6 +147,7 @@ python -m opamibench score predictions/opami-protect.jsonl predictions/aws-compr
 | `pplx`, `superclinical`, `openmed` | `pip install -e ".[hf]"` | |
 | `protegrity` | `pip install -e ".[hf]"` | A Hugging Face token (`HF_TOKEN`) for an account that accepted the Protegrity-PII licence (gated repo) |
 | `bardsai` | `pip install -e ".[onnx]"` | |
+| `bardsai-v3`, `piix-560m`, `piix-560m-r8` | `pip install -e ".[hf]"` | A 1.2 GB download for `bardsai-v3` and 2.2 GB for PIIX-560m |
 | `openai-privacy-filter` | `pip install -e ".[hf]"` and `pip install "opf @ git+https://github.com/openai/privacy-filter@f7f00ca7fb869683eb732c010299d901457f19c3"` | |
 | `google-dlp` | `pip install -e ".[google]"` | `GOOGLE_CLOUD_PROJECT`, application-default credentials |
 | `azure-ai-language` | nothing | `AZURE_LANGUAGE_ENDPOINT`, `AZURE_LANGUAGE_KEY`; `AZURE_LANGUAGE_ENDPOINT` must be https (http only for localhost or 127.0.0.1). Redirects are not followed |
@@ -144,7 +161,7 @@ python -m opamibench run presidio -o runs/presidio.jsonl
 python -m opamibench score runs/presidio.jsonl predictions/presidio.jsonl
 ```
 
-The settings for each system are in [`opamibench/systems.json`](opamibench/systems.json): the exact model revision, the labels we asked for, the threshold and the request options. We used each tool as its makers ship it, with every label it offers and no tuning on this data. The open models read the text in pieces of up to 600 characters, cut at a line break or a space, as in the PII Arena runner. Expect small differences on another machine or with other library versions. The versions we used are in [`requirements-run.txt`](requirements-run.txt). Two things are not in this repository. AWS Bedrock Guardrails needs a guardrail set up in your account, so we ship only its outputs. The settings we used are in [`systems/aws-bedrock-guardrails.md`](systems/aws-bedrock-guardrails.md). NVIDIA GLiNER-PII has not been run on OpamiBench yet.
+The settings for each system are in [`opamibench/systems.json`](opamibench/systems.json): the exact model revision, the labels we asked for, the threshold and the request options. We used each tool as its makers ship it, with every label it offers and no tuning on this data. The open models read the text in pieces of up to 600 characters, cut at a line break or a space, as in the PII Arena runner. The exceptions are `piix-560m`, `piix-560m-r8` and `bardsai-v3`, which read the whole document in overlapping windows of 512 tokens (128 shared), as their model cards describe, and check the SHA-256 of the weights before loading them. Re-running both PIIX-560m settings gave exactly the shipped spans on the 1,310 documents outside the court sets. Re-running `bardsai-v3` does not: the shipped run used an earlier version of our decoder, which joined neighbouring words a little more often. On the same 1,310 documents, 1,162 come out identical, fully hidden is 0.3 points lower (46.1% against 46.4%) and any overlap is the same. Expect small differences on another machine or with other library versions. The versions we used are in [`requirements-run.txt`](requirements-run.txt). Two things are not in this repository. AWS Bedrock Guardrails needs a guardrail set up in your account, so we ship only its outputs. The settings we used are in [`systems/aws-bedrock-guardrails.md`](systems/aws-bedrock-guardrails.md). NVIDIA GLiNER-PII has not been run on OpamiBench yet.
 
 `pplx` runs Python code that ships with the model (`trust_remote_code=True` in transformers). The adapter does this only for the revision in `opamibench/systems.json`, and it stops with a message if that revision or the repo is changed. No other system runs code from a model repo.
 

@@ -1,7 +1,7 @@
 """Adapters: each turns (text, lang) into a list of [start, end] code-point spans.
 
 Settings for every system are in systems.json and match the published run
-(November 2026). Install only what you need (see README). Each loader imports
+(November and December 2026). Install only what you need (see README). Each loader imports
 its library lazily, so a missing package only breaks that one system.
 
 Your own system: `python -m opamibench run mypkg.mymodule:predict -o out.jsonl`,
@@ -11,6 +11,7 @@ opamibench.Unsupported for a document it cannot process.
 import importlib
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -117,6 +118,281 @@ def onnx(cfg):
     model = ORTModelForTokenClassification.from_pretrained(path, subfolder=cfg['subfolder'], file_name=cfg['file_name'],
                                                            provider='CPUExecutionProvider')
     return _pipeline(model, AutoTokenizer.from_pretrained(path))
+
+
+# --- whole-document token classifiers (PIIX-560m, bards.ai EU PII v3) ----------
+# Both read the whole document in overlapping 512-token windows (128 tokens shared),
+# not in the 600-character pieces above. Only the weights, config and tokenizer are
+# downloaded; no Python file from the model repo is fetched or run.
+
+WEIGHTS_ONLY = ['model.safetensors', 'config.json', 'tokenizer.json', 'tokenizer_config.json']
+WINDOW, OVERLAP, BATCH = 512, 128, 16
+
+
+def sha256_file(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def check_weights(path, expected, repo):
+    """Stop unless model.safetensors in `path` has the pinned SHA-256."""
+    found = sha256_file(Path(path) / 'model.safetensors')
+    if found != expected:
+        raise SystemExit(f'{repo}: model.safetensors has SHA-256 {found}, expected {expected}. '
+                         f'Delete the cached copy (huggingface-cli delete-cache) and run the same command again.')
+
+
+def weights_only(cfg):
+    """Download the pinned weights, config and tokenizer only, and check the weights hash."""
+    from huggingface_hub import snapshot_download
+    try:
+        path = snapshot_download(cfg['repo'], revision=cfg['revision'], allow_patterns=WEIGHTS_ONLY)
+    except Exception as e:  # network, missing repo or revision
+        raise SystemExit(f"could not download {cfg['repo']} at revision {cfg['revision']} ({type(e).__name__}). "
+                         f"Check the network connection and run the same command again.") from None
+    check_weights(path, cfg['sha256'], cfg['repo'])
+    return path
+
+
+def _device():
+    import torch
+    return 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'
+
+
+def _windows(tok, text):
+    """Token windows over the whole text: [(input_ids, offsets), ...]."""
+    enc = tok(text, truncation=True, max_length=WINDOW, stride=OVERLAP,
+              return_overflowing_tokens=True, return_offsets_mapping=True)
+    return [(ids, [tuple(o) for o in offs]) for ids, offs in zip(enc['input_ids'], enc['offset_mapping'])]
+
+
+def _run_windows(tok, model, device, windows, batch=BATCH):
+    """Logits per window, trimmed to the window's own length (padding removed)."""
+    import torch
+    out = [None] * len(windows)
+    order = sorted(range(len(windows)), key=lambda j: len(windows[j][0]))
+    for k in range(0, len(order), batch):
+        group = order[k:k + batch]
+        n = max(len(windows[j][0]) for j in group)
+        ids = torch.full((len(group), n), tok.pad_token_id)
+        att = torch.zeros((len(group), n), dtype=torch.long)
+        for r, j in enumerate(group):
+            ids[r, :len(windows[j][0])] = torch.tensor(windows[j][0])
+            att[r, :len(windows[j][0])] = 1
+        with torch.inference_mode():
+            logits = model(input_ids=ids.to(device), attention_mask=att.to(device)).logits.float().cpu()
+        for r, j in enumerate(group):
+            out[j] = logits[r, :len(windows[j][0])]
+    return out
+
+
+def edge_pick(windows):
+    """windows: [(offsets, values), ...] with one value per token. For each (start, end) offset,
+    keep the value from the window where the token is furthest from an edge. Windows are visited
+    shortest first (as the model was run); on a tie the first visited keeps the token."""
+    best = {}
+    for offsets, values in sorted(windows, key=lambda w: len(w[0])):
+        m = len(offsets)
+        for t, (a, b) in enumerate(offsets):
+            if a == b:
+                continue
+            d = min(t, m - 1 - t)
+            if (a, b) not in best or d > best[(a, b)][0]:
+                best[(a, b)] = (d, values[t])
+    return {k: v[1] for k, v in best.items()}
+
+
+# PIIX-560m (Tracer). Labels: 'O', then B- and I- for each of the 25 types, in this order.
+PIIX_TYPES = ['NAME_GIVEN', 'NAME_FAMILY', 'ORGANIZATION', 'EMAIL_ADDRESS', 'USERNAME', 'LOCATION_ADDRESS',
+              'ACCOUNT_NUMBER', 'PHONE_NUMBER', 'EMPLOYEE_ID', 'URL', 'PERSON', 'LOCATION', 'DATE', 'ID_NUMBER',
+              'SECRET', 'NETWORK', 'AGE', 'GENDER', 'MARITAL', 'NATIONALITY', 'BELIEF', 'MEDICAL', 'FINANCIAL',
+              'HR_RECORD', 'ORG_INDICATOR']
+PIIX_LABELS = ['O'] + [f'{p}-{t}' for t in PIIX_TYPES for p in 'BI']
+
+
+def check_recall(value):
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 8:
+        raise SystemExit(f'PIIX-560m: recall must be a whole number from 0 to 8, got {value!r}')
+    return value
+
+
+def piix_decode(text, labels):
+    """BIO spans from {(start, end): label id}: an I- token of the same type continues a span
+    when only spaces (no line break) lie between them. Edge whitespace is trimmed."""
+    spans, cur = [], None
+    for (a, b), lab in sorted(labels.items()):
+        while a < b and text[a].isspace():
+            a += 1
+        if a == b:
+            continue
+        if lab == 0:
+            cur = None
+            continue
+        prefix, kind = PIIX_LABELS[lab].split('-', 1)
+        gap = text[cur[1]:a] if cur else ''
+        if cur and cur[2] == kind and prefix == 'I' and not gap.strip() and '\n' not in gap:
+            cur[1] = b
+        else:
+            cur = [a, b, kind]
+            spans.append(cur)
+    out = []
+    for a, b, _ in spans:
+        while b > a and text[b - 1].isspace():
+            b -= 1
+        if b > a:
+            out.append((a, b))
+    return out
+
+
+_PIIX_WORD = re.compile(r'\w+')
+
+
+def piix_mask(text, spans):
+    """Punctuation padding, whole-word widening, then merging of masks at most one character apart."""
+    padded = []
+    for a, b in spans:
+        while b < len(text) and text[b] in '.,;:!?"\'»)”':
+            b += 1
+        while a > 0 and text[a - 1] in '"\'«(“':
+            a -= 1
+        padded.append((a, b))
+    words = [m.span() for m in _PIIX_WORD.finditer(text)]
+    wide = []
+    for a, b in sorted(padded):
+        for wa, wb in words:
+            if wa < b and wb > a:
+                a, b = min(a, wa), max(b, wb)
+        wide.append((a, b))
+    merged = []
+    for a, b in sorted(wide):
+        if merged and a - merged[-1][1] <= 1:
+            merged[-1] = [merged[-1][0], max(merged[-1][1], b)]
+        else:
+            merged.append([a, b])
+    return merged
+
+
+def piix(cfg):
+    """Tracer-ML/PIIX-560m, weights only. The decoding follows piix.py in the model repo (Apache 2.0,
+    credited in NOTICE); that file is not downloaded or run. Tracer's regex rule layer (rules.py) and
+    type filter are not used. `recall` (0 to 8) lowers the
+    "not sensitive" score before the argmax: 0 is Tracer's precise default, 8 hides the most."""
+    recall = check_recall(cfg['recall'])
+    path = weights_only(cfg)
+    from transformers import AutoTokenizer, XLMRobertaForTokenClassification
+    tok = AutoTokenizer.from_pretrained(path)
+    device = _device()
+    model = XLMRobertaForTokenClassification.from_pretrained(path, trust_remote_code=False).to(device).eval()
+    if model.config.num_labels != len(PIIX_LABELS):
+        raise SystemExit(f"{cfg['repo']}: {model.config.num_labels} labels, expected {len(PIIX_LABELS)}")
+
+    def predict(text, lang):
+        if not text.strip():
+            return []
+        windows = _windows(tok, text)
+        per_window = []
+        for (_, offsets), logits in zip(windows, _run_windows(tok, model, device, windows)):
+            logits = logits.clone()
+            logits[:, 0] -= float(recall)  # a positive value makes "not sensitive" less likely
+            per_window.append((offsets, logits.argmax(-1).tolist()))
+        return piix_mask(text, piix_decode(text, edge_pick(per_window)))
+    return predict
+
+
+# bards.ai EU PII v3: word-level decoding as described on its model card.
+_BARDS_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?![\w-])")
+_BARDS_URLISH = re.compile(r"(https?://|www\.|\w\.[a-z]{2,}\b|/\w)", re.I)
+_BARDS_WORD = re.compile(r"[^\s,;|\"<>()\[\]{}*^]+")
+BARDS_ID_TYPES = ('PERSON_IDENTIFIER', 'BANK_ACCOUNT_IDENTIFIER', 'PAYMENT_CARD', 'ACCOUNT_IDENTIFIER',
+                  'DOCUMENT_IDENTIFIER', 'VEHICLE_IDENTIFIER')
+
+
+def bards_valid(text, a, b, kind):
+    """A link must look like a URL; a phone number needs 5 or more digits, an ID type 2 or more."""
+    value = text[a:b]
+    digits = sum(c.isdigit() for c in value)
+    if kind == 'IDENTIFYING_LINK':
+        return bool(_BARDS_URLISH.search(value))
+    if kind == 'PHONE_NUMBER':
+        return digits >= 5
+    if kind in BARDS_ID_TYPES:
+        return digits >= 2
+    return True
+
+
+def bards_words(text, chars, types):
+    """Word spans from per-character values {start: (type probabilities, B mass)}, where the type
+    probabilities have one entry per type in `types` plus a last entry for 'O' (B- and I- pooled).
+    One label per word from the mean of its tokens; a word joins the previous span of the same
+    type unless a blank line lies between them or its first token looks like a new entity (B mass 0.5+)."""
+    spans = []
+    for m in _BARDS_WORD.finditer(text):
+        ws, we = m.start(), m.end()
+        while ws < we and text[ws] in '([{<"\'«„':
+            ws += 1
+        while we > ws and text[we - 1] in ')]}>"\'».,;:!?':
+            we -= 1
+        starts = [i for i in range(ws, we) if i in chars]
+        if not starts:
+            continue
+        mean = [sum(chars[i][0][k] for i in starts) / len(starts) for k in range(len(types) + 1)]
+        k = max(range(len(mean)), key=mean.__getitem__)
+        if k == len(types):
+            continue
+        kind, b_mass = types[k], chars[starts[0]][1]
+        if (spans and spans[-1][2] == kind and text[spans[-1][1]:ws].strip(' ,-/.()') == ''
+                and '\n\n' not in text[spans[-1][1]:ws] and b_mass < 0.5):
+            spans[-1][1] = we
+        else:
+            spans.append([ws, we, kind])
+    return [tuple(s) for s in spans]
+
+
+def bards_spans(text, chars, types):
+    """Word spans that pass the format checks, with every regex email replacing what it overlaps."""
+    spans = [(a, b) for a, b, kind in bards_words(text, chars, types) if bards_valid(text, a, b, kind)]
+    emails = [m.span() for m in _BARDS_EMAIL.finditer(text)]
+    spans = [s for s in spans if not any(s[0] < e and a < s[1] for a, e in emails)] + emails
+    return [list(s) for s in sorted(spans)]
+
+
+def bards_word(cfg):
+    """bardsai/eu-pii-anonimization-multilang-v3, weights only. The word-level decoding follows
+    pii_detector.py in the model repo (Apache 2.0, credited in NOTICE); that file is not downloaded or run. Where windows
+    overlap, each token comes from the window where it is furthest from an edge."""
+    path = weights_only(cfg)
+    import torch
+    from transformers import AutoTokenizer, ModernBertForTokenClassification
+    tok = AutoTokenizer.from_pretrained(path)
+    device = _device()
+    model = ModernBertForTokenClassification.from_pretrained(path, trust_remote_code=False,
+                                                             dtype=torch.float32).to(device).eval()
+    id2label = {int(k): v for k, v in model.config.id2label.items()}
+    types = sorted({v.split('-', 1)[1] for v in id2label.values() if v != 'O'})
+    to_type = torch.zeros(len(id2label), len(types) + 1)
+    for i, label in id2label.items():
+        to_type[i, len(types) if label == 'O' else types.index(label.split('-', 1)[1])] = 1
+    is_b = torch.tensor([1.0 if id2label[i].startswith(('B-', 'S-')) else 0.0 for i in range(len(id2label))])
+
+    def predict(text, lang):
+        if not text.strip():
+            return []
+        windows = _windows(tok, text)
+        per_window = []
+        for (_, offsets), logits in zip(windows, _run_windows(tok, model, device, windows)):
+            probs = logits.softmax(-1)
+            per_window.append((offsets, list(zip((probs @ to_type).tolist(), (probs @ is_b).tolist()))))
+        chars = {}
+        for (a, b), value in edge_pick(per_window).items():
+            while a < b - 1 and text[a].isspace():  # offsets may include the leading space
+                a += 1
+            chars[a] = value
+        return bards_spans(text, chars, types)
+    return predict
 
 
 # --- remote model code -------------------------------------------------------

@@ -170,6 +170,36 @@
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/presidio-org.jsonl",
         "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+      },
+      "piix-560m": {
+        "fully_hidden": 94.44,
+        "precision": 63.24,
+        "precision_kind": "characters",
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/piix-560m.jsonl",
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+      },
+      "piix-560m-r8": {
+        "fully_hidden": 98.49,
+        "precision": 40.14,
+        "precision_kind": "characters",
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/piix-560m-r8.jsonl",
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+      },
+      "bardsai-v3": {
+        "fully_hidden": 86.84,
+        "precision": 78.5,
+        "precision_kind": "characters",
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-en/bardsai-v3.jsonl",
+        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. Its model card lists the train splits of Nemotron-PII and privy as training data; this set holds other rows of the same two datasets. The raw output is the exact set of spans this figure was scored from."
       }
     },
     "pii-arena-multi": {
@@ -342,6 +372,36 @@
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/presidio-org.jsonl",
         "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+      },
+      "piix-560m": {
+        "fully_hidden": 90.19,
+        "precision": 62.23,
+        "precision_kind": "characters",
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/piix-560m.jsonl",
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+      },
+      "piix-560m-r8": {
+        "fully_hidden": 97.49,
+        "precision": 41.01,
+        "precision_kind": "characters",
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/piix-560m-r8.jsonl",
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+      },
+      "bardsai-v3": {
+        "fully_hidden": 74.9,
+        "precision": 73.74,
+        "precision_kind": "characters",
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/pii-arena-multi/bardsai-v3.jsonl",
+        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. The raw output is the exact set of spans this figure was scored from."
       }
     },
     "redact": {
@@ -686,6 +746,36 @@
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/presidio-org.jsonl",
         "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+      },
+      "piix-560m": {
+        "fully_hidden": 97.14,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/piix-560m.jsonl",
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+      },
+      "piix-560m-r8": {
+        "fully_hidden": 98.95,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/piix-560m-r8.jsonl",
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+      },
+      "bardsai-v3": {
+        "fully_hidden": 77.13,
+        "precision": null,
+        "precision_kind": null,
+        "run_date": "2026-12-04",
+        "source": "opamibench run on the public set, 4 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/tonic-privacybench/bardsai-v3.jsonl",
+        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. The raw output is the exact set of spans this figure was scored from."
       }
     }
   }
