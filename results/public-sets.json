@@ -574,6 +574,36 @@
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/presidio-org.jsonl",
         "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+      },
+      "piix-560m": {
+        "fully_hidden": 87.21,
+        "precision": 58.27,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-05",
+        "source": "opamibench run on the public set, 5 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/piix-560m.jsonl",
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. Made with the `piix` adapter in this repository on 5 December 2026, so it reproduces with that adapter. The raw output is the exact set of spans this figure was scored from."
+      },
+      "piix-560m-r8": {
+        "fully_hidden": 96.79,
+        "precision": 45.5,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-05",
+        "source": "opamibench run on the public set, 5 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/piix-560m-r8.jsonl",
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. Made with the `piix` adapter in this repository on 5 December 2026, so it reproduces with that adapter. The raw output is the exact set of spans this figure was scored from."
+      },
+      "bardsai-v3": {
+        "fully_hidden": 70.62,
+        "precision": 67.4,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-05",
+        "source": "opamibench run on the public set, 5 December 2026",
+        "rerunnable": true,
+        "raw_outputs": "predictions/public/redact/bardsai-v3.jsonl",
+        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own word-level decoder, not the pii_detector.py in its repository. Made with the `bards_word` adapter in this repository on 5 December 2026. Its OpamiBench, PII Arena and Tonic outputs came from an earlier version of that decoder, which joined neighbouring words a little more often, so those do not reproduce exactly with the adapter; this REDACT output does. The raw output is the exact set of spans this figure was scored from."
       }
     },
     "tonic-privacybench": {
