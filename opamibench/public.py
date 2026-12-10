@@ -235,6 +235,54 @@ def load_spy(folder, set_id):
                 yield {'id': doc_id, 'part': part, 'lang': 'en', 'text': text, 'gold': gold}
 
 
+ARENA_LABELS = {  # the gold types each Arena part uses, read from the parts at the pinned commit
+    'nemotron-pii': ['account_number', 'api_key', 'bank_routing_number', 'biometric_identifier',
+                     'certificate_license_number', 'city', 'company_name', 'coordinate', 'country', 'county',
+                     'credit_debit_card', 'customer_id', 'cvv', 'date_of_birth', 'device_identifier', 'email',
+                     'employee_id', 'fax_number', 'first_name', 'health_plan_beneficiary_number', 'http_cookie',
+                     'ipv4', 'ipv6', 'last_name', 'license_plate', 'mac_address', 'medical_record_number',
+                     'national_id', 'password', 'phone_number', 'pin', 'postcode', 'ssn', 'state', 'street_address',
+                     'swift_bic', 'tax_id', 'unique_id', 'url', 'user_name', 'vehicle_identifier'],
+    'ameau01': ['email', 'emp_id', 'hostname', 'ip', 'location', 'person', 'phone', 'username'],
+    'kiji': ['BUILDINGNUM', 'CITY', 'COMPANYNAME', 'COUNTRY', 'CREDITCARDNUMBER', 'DATEOFBIRTH', 'DOMAIN',
+             'DRIVERLICENSENUM', 'EMAIL', 'FIRSTNAME', 'IBAN', 'IDCARDNUM', 'LICENSEPLATENUM', 'NATIONALID',
+             'ORGANIZATION', 'PASSPORTID', 'PASSWORD', 'PHONENUMBER', 'REGION', 'SECURITYTOKEN', 'SSN', 'STATE',
+             'STREET', 'SURNAME', 'TAXNUM', 'URL', 'USERNAME', 'ZIP'],
+    'privy': ['COORDINATE', 'CREDIT_CARD', 'EMAIL_ADDRESS', 'IBAN_CODE', 'IMEI', 'IP_ADDRESS', 'LOCATION',
+              'MAC_ADDRESS', 'ORGANIZATION', 'PASSWORD', 'PERSON', 'PHONE_NUMBER', 'URL', 'US_BANK_NUMBER',
+              'US_DRIVER_LICENSE', 'US_ITIN', 'US_LICENSE_PLATE', 'US_PASSPORT', 'US_SSN'],
+    'tonicai': ['EMAIL_ADDRESS', 'NAME_FAMILY', 'NAME_GIVEN', 'ORGANIZATION', 'USERNAME'],
+    'nym': ['ACCOUNT_NUMBER', 'AGE', 'API_KEY', 'BUILDING_NUMBER', 'CITY', 'COMPANY_NAME', 'COUNTRY',
+            'CREDIT_DEBIT_CARD', 'CUSTOMER_ID', 'CVV', 'DATE', 'DATE_OF_BIRTH', 'DRIVERS_LICENSE', 'EMAIL',
+            'EMPLOYEE_ID', 'FAX_NUMBER', 'GENDER', 'GIVEN_NAME', 'GOVERNMENT_ID', 'IBAN', 'LICENSE_PLATE',
+            'MAC_ADDRESS', 'MEDICAL_RECORD_NUMBER', 'PASSPORT', 'PASSWORD', 'PHONE', 'PIN', 'ROUTING_NUMBER',
+            'SECONDARY_ADDRESS', 'SSN', 'STATE', 'STREET_ADDRESS', 'STREET_NAME', 'SURNAME', 'SWIFT_BIC', 'TAX_ID',
+            'TIME', 'URL', 'USERNAME', 'ZIP_CODE'],
+    'dialogpii': ['CODE', 'CODE_PHONE', 'CODE_URL', 'LOC_CITY', 'LOC_COUNTRY', 'LOC_HOUSENUMBER', 'LOC_OTHER',
+                  'LOC_STREET', 'LOC_ZIP', 'ORG', 'PERSON', 'PERSON_EMAIL'],
+}
+REDACT_LABELS = [
+    'Account_Statements', 'Address_Personal', 'Address_Work', 'Age', 'Allergy_Information',
+    'Building_Badge_Card_Number', 'Business_Title', 'Citizenship_Status', 'City', 'Compensation_and_Salary',
+    'Country_of_Residence', 'Credit_Card_Numbers', 'Crime', 'Customer_Reference_Number', 'Date_Time',
+    'Date_of_Birth', 'Disciplinary_Action', 'Driving_License_Number', 'Emergency_Contact_Details',
+    'Employee_ID_Number', 'First_Given_Name', 'Full_Name', 'Gender', 'Geolocation_Data', 'Last_Family_Name',
+    'Location', 'Marital_Status', 'Medical_Information', 'National_Identification_Number', 'Nationality', 'Org_Name',
+    'PEP_Status', 'Passport_Number', 'Password', 'Performance_Assessment', 'Personal_Email_Address',
+    'Place_of_Birth', 'Political_Party', 'Preferred_Name', 'Professional_Background', 'Religion', 'Sex_Orientation',
+    'Sickness_Day_Records', 'Social_Media_Identifiers', 'State', 'Static_IP_Address', 'Tax_Reference_Number',
+    'Telephone_Numbers_Personal', 'Telephone_Numbers_Work', 'Trade_Union_Membership', 'Work_Email_Address']
+TONIC_LABELS = ['ACCOUNT_NUMBER', 'EMAIL_ADDRESS', 'EMPLOYEE_ID', 'LOCATION_ADDRESS', 'NAME_FAMILY', 'NAME_GIVEN',
+                'ORGANIZATION', 'PHONE_NUMBER', 'URL', 'USERNAME']
+PII_TRACE_LABELS = ['account_number', 'private_address', 'private_date', 'private_email', 'private_person',
+                    'private_phone', 'private_url', 'secret']
+SPY_LABELS = ['address', 'email', 'id_num', 'name', 'phone_num', 'url', 'username']
+
+
+def arena_labels(parts):
+    return sorted({l for p in parts for l in ARENA_LABELS[p]})
+
+
 ARENA = {
     'maker': 'PII Arena (Quakeer444), MIT License',
     'url': 'https://github.com/Quakeer444/pii-arena',
@@ -253,6 +301,7 @@ def arena_files(parts):
 # (subfolder of --data), files ({path inside folder: pinned sha256, or None where
 # no pin exists}), parts ({part: rows}), rows (total) and loader(folder, set_id),
 # which yields documents {id, part, lang, text, gold: [{start, end, type}]}.
+# labels: every gold type the set's loader can yield (the check in tests/test_id_types.py uses it).
 # Optional fields: trained_on (list of system names known to have trained on the set, default empty) and
 # hash_hint (text appended to the sha256 warning line, default empty).
 PUBLIC_SETS = {
@@ -262,6 +311,7 @@ PUBLIC_SETS = {
         'parts': {'nemotron-pii': 1491, 'ameau01': 1452, 'kiji-en': 1000, 'privy': 1500, 'tonicai': 1500,
                   'nym-en': 734, 'dialogpii-en': 147},
         'rows': 7824,
+        'labels': arena_labels(['nemotron-pii', 'ameau01', 'kiji', 'privy', 'tonicai', 'nym', 'dialogpii']),
         'loader': arena_loader,
     },
     'pii-arena-multi': {
@@ -270,6 +320,7 @@ PUBLIC_SETS = {
         'files': arena_files(['kiji-multi', 'nym-multi', 'dialogpii-multi', 'redact-multi']),
         'parts': {'kiji-multi': 1000, 'nym-multi': 1500, 'dialogpii-multi': 500, 'redact-multi': 1000},
         'rows': 4000,
+        'labels': arena_labels(['kiji', 'nym', 'dialogpii']) + REDACT_LABELS,
         'loader': arena_loader,
     },
     'redact': {
@@ -283,6 +334,7 @@ PUBLIC_SETS = {
         'files': {'pii_benchmark_sample1000.json': '754f562ce9c3c5b7b663f1ba6127c38a31d93f5631d38364341cb727936234c6'},
         'parts': {'sample1000': 1000},
         'rows': 1000,
+        'labels': REDACT_LABELS,
         'loader': load_redact,
     },
     'tonic-privacybench': {
@@ -322,6 +374,7 @@ PUBLIC_SETS = {
             'renee_tyson_foods_documents': 103,
         },
         'rows': 5854,
+        'labels': TONIC_LABELS,
         'loader': load_tonic,
     },
     'pii-trace': {
@@ -337,6 +390,7 @@ PUBLIC_SETS = {
         'files': {'data/train.jsonl': '122bba28d8198656ed672c34e9296bddea74bdcccbf7c3753257d5f6110f57eb'},
         'parts': {'conversations': 2250},
         'rows': 2250,
+        'labels': PII_TRACE_LABELS,
         'loader': load_pii_trace,
         'hash_hint': 'data/train.jsonl must be made from the parquet with sha256 ' + PII_TRACE_PARQUET_SHA256,
     },
@@ -356,6 +410,7 @@ PUBLIC_SETS = {
         },
         'parts': {'medical_consultations': 4491, 'legal_questions': 4197},
         'rows': 8688,
+        'labels': SPY_LABELS,
         'loader': load_spy,
         'hash_hint': SPY_HINT,
     },
@@ -535,3 +590,100 @@ def score_public(preds, docs):
     order = lambda g: (g[0], g[2] is not None, g[2] or '', GROUPS.index(g[1]))
     return [_row(s, group, part, counts[(s, group, part)], expected[(s, group, part)], skipped[(s, group, part)])
             for s, group, part in sorted(expected, key=order)]
+
+
+def gold_flags(rule, text, gold, spans):
+    """One (type, fully_hidden, any_overlap) per counted gold span of one document, with the rule of count_public.
+
+    The flags add up to the gold_spans, fully_hidden and any_overlap that count_public gives. Under `arena`
+    the spans are the normalised ones and keep the label of the span they came from.
+    """
+    n = len(text)
+    pairs = [_gold(g) for g in gold]
+    mentions = intervals([p for p, _ in pairs], n)
+    masked = union(intervals(spans, n))
+    if rule == 'arena':
+        norm = arena_norm(text, [(a, b, t) for (a, b), t in pairs])
+        ps = arena_norm(text, [(a, b, None) for a, b in spans])
+        pc = {i for a, b, _ in ps for i in range(a, b)}
+        return [(t, all(i in pc for i in range(a, b)), any(i in pc for i in range(a, b))) for a, b, t in norm]
+    types = [t for _, t in pairs]
+    if rule == 'redact':
+        hidden = [any(a <= s and e <= b for a, b in masked) for s, e in mentions]
+    elif rule == 'alnum':
+        on = bytearray(n)
+        for a, b in masked:
+            on[a:b] = b'\x01' * (b - a)
+        hidden = [all(on[i] for i in range(s, e) if text[i].isalnum()) for s, e in mentions]
+    else:
+        raise ValueError(f'unknown counting rule {rule!r}')
+    return [(t, h, overlap([m], masked) > 0) for t, h, m in zip(types, hidden, mentions)]
+
+
+BY = ('lang', 'type')
+
+
+def _by_row(set_id, group, key, lang, c, n_docs, expected, skipped, with_precision):
+    ratio = lambda a, b: a / b if b else None
+    kind = PRECISION_KIND[PUBLIC_SETS[set_id]['rule']] if with_precision else None
+    row = {'set': set_id, 'group': group, 'key': key}
+    if lang is not None:
+        row['lang'] = lang
+    row.update({'n_docs': n_docs, 'expected_docs': expected, 'status': 'partial' if skipped else 'complete',
+                'gold_spans': c['gold_spans'], 'fully_hidden': c['fully_hidden'],
+                'missed': c['gold_spans'] - c['fully_hidden'], 'any_overlap': c['any_overlap'],
+                'fully_hidden_share': ratio(c['fully_hidden'], c['gold_spans']),
+                'any_overlap_found_share': ratio(c['any_overlap'], c['gold_spans']),
+                'precision': ratio(c['prec_hit'], c['prec_total']) if kind else None,
+                'precision_kind': kind if with_precision else None})
+    return row
+
+
+def score_by(preds, docs, by):
+    """Extra rows for `--by`: group `lang` (key: language code) and `type` (key: the set's own label, plus `lang`
+    when the set has more than one language). Documents without a prediction are left out and make their row partial.
+    Returns (rows, notes); notes are lines for stderr."""
+    present = {s for s, _ in preds}
+    sets = [s for s in dict.fromkeys(k[0] for k in docs) if s in present]
+    rows, notes = [], []
+    for name in sets:
+        rule = PUBLIC_SETS[name]['rule']
+        mine = [(k, d) for k, d in docs.items() if k[0] == name]
+        langs = sorted({d['lang'] for _, d in mine})
+        typed = any(_gold(g)[1] is not None for _, d in mine for g in d['gold'])
+        lang_c, lang_n, lang_e, lang_s = defaultdict(Counter), Counter(), Counter(), Counter()
+        type_c, type_docs, type_e, type_s = defaultdict(Counter), defaultdict(set), defaultdict(set), defaultdict(set)
+        for key, doc in mine:
+            lang = doc['lang']
+            lang_e[lang] += 1
+            kinds = {(_gold(g)[1], lang if len(langs) > 1 else None) for g in doc['gold']}
+            for k in kinds:
+                type_e[k].add(key)
+            p = preds.get(key)
+            if p is None or 'spans' not in p:
+                lang_s[lang] += 1
+                for k in kinds:
+                    type_s[k].add(key)
+                continue
+            spans = [tuple(s[:2]) for s in p['spans']]
+            lang_c[lang] += count_public(rule, doc['text'], doc['gold'], spans)
+            lang_n[lang] += 1
+            for t, hidden, any_ in gold_flags(rule, doc['text'], doc['gold'], spans):
+                k = (t, lang if len(langs) > 1 else None)
+                type_c[k]['gold_spans'] += 1
+                type_c[k]['fully_hidden'] += hidden
+                type_c[k]['any_overlap'] += any_
+                type_docs[k].add(key)
+        if 'lang' in by:
+            for lang in langs:
+                rows.append(_by_row(name, 'lang', lang, None, lang_c[lang], lang_n[lang], lang_e[lang],
+                                    lang_s[lang], True))
+        if 'type' in by:
+            if not typed:
+                notes.append(f'{name}: the gold has no type, so no type rows')
+                continue
+            order = lambda k: (k[0] is None, str(k[0]), k[1] or '')
+            for k in sorted(type_e, key=order):
+                rows.append(_by_row(name, 'type', k[0], k[1], type_c[k], len(type_docs[k]), len(type_e[k]),
+                                    len(type_s[k]), False))
+    return rows, notes

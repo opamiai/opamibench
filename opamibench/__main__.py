@@ -10,7 +10,7 @@ into data/hudoc/. Scoring works without them; run needs them.
 The four public test sets, from your own download (one subfolder per maker in DIR):
 
   python -m opamibench run <system> --public <set-id> --data DIR -o runs/<system>-<set-id>.jsonl
-  python -m opamibench score --public <set-id> --data DIR runs/*.jsonl [--json results.json]
+  python -m opamibench score --public <set-id> --data DIR runs/*.jsonl [--json results.json] [--by lang,type]
 """
 import argparse
 import json
@@ -57,6 +57,15 @@ def print_public_table(name, rows):
               f"{r['status']}")
 
 
+def print_by_table(name, rows):
+    print(f'\n{name} (by {"/".join(dict.fromkeys(r["group"] for r in rows))})')
+    print(f"  {'set / group':16} {'key':34} {'gold':>6} {'hidden':>6} {'missed':>6} {'overlap':>7} {'precis.':>7}  status")
+    for r in rows:
+        key = str(r['key']) + (f" ({r['lang']})" if 'lang' in r else '')
+        print(f"  {r['set'] + ' ' + r['group']:16} {key:34} {r['gold_spans']:>6} {pct(r['fully_hidden_share'])} "
+              f"{r['missed']:>6} {pct(r['any_overlap_found_share']):>7} {pct(r['precision']):>7}  {r['status']}")
+
+
 def read_checked(path, docs=None, **kw):
     """Rows of a predictions file. A line or row that cannot be used stops the run with one line."""
     try:
@@ -83,6 +92,13 @@ def cmd_score_public(args):
         rows = public.score_public({k: v for k, v in loaded[path].items() if k in docs}, docs)
         out[name] = [{**r, 'data_matches_published': full.data_matches_published} for r in rows]
         print_public_table(name, rows)
+        if args.by:
+            by_rows, notes = public.score_by({k: v for k, v in loaded[path].items() if k in docs}, docs, args.by)
+            for note in dict.fromkeys(notes):
+                print(note, file=sys.stderr)
+            out[name] += [{**r, 'data_matches_published': full.data_matches_published} for r in by_rows]
+            if by_rows:
+                print_by_table(name, by_rows)
     if args.json:
         Path(args.json).write_text(json.dumps(out, indent=1) + '\n')
 
@@ -252,7 +268,20 @@ def add_public(parser):
                         help='folder holding the downloads, one subfolder per maker: pii-arena, redact, tonic-privacybench')
 
 
+def by_list(text):
+    """The --by value: a comma-separated list of lang and type, no repeats."""
+    parts = text.split(',')
+    bad = [x for x in parts if x not in public.BY]
+    if bad:
+        raise argparse.ArgumentTypeError(f"unknown value {bad[0]!r}; use lang, type or lang,type")
+    if len(set(parts)) != len(parts):
+        raise argparse.ArgumentTypeError(f'{text!r} repeats a value; use lang, type or lang,type')
+    return parts
+
+
 def check_public(parser, args):
+    if getattr(args, 'by', None) and not args.public:
+        parser.error('argument --by: needs --public')
     if bool(args.public) != bool(args.data):
         parser.error('--public and --data go together: give both or neither')
     if args.public and args.sets is not None:
@@ -270,6 +299,8 @@ def main():
     s.add_argument('--sets', nargs='*', choices=SETS, help='score only these sets')
     s.add_argument('--lang', help='score only documents in this language, e.g. en')
     s.add_argument('--same-docs-as', metavar='PREDICTIONS', help='score only the documents this file has results for')
+    s.add_argument('--by', type=by_list, metavar='lang,type',
+                   help='with --public: add rows per language (lang) and per gold type (type), with missed counts')
     s.set_defaults(func=cmd_score)
     add_public(s)
     r = sub.add_parser('run', help='run a system over the data and write predictions')
