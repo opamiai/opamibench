@@ -187,7 +187,7 @@ DATA=$PWD/downloads                      # the folder you will pass as --data
 | `tonic-privacybench` | [Tonic PrivacyBench v2.5](https://huggingface.co/datasets/TonicAI/Privacy-Bench) by Tonic.ai (`TonicAI/Privacy-Bench`), Hugging Face, revision `a79d9e80c5ee68f5dd79da8452e5eb1e1ba97a1e` | open, no access request | 5,854 | `tonic-privacybench` |
 | `pii-trace` | [PII-TRACE](https://huggingface.co/datasets/perplexity-ai/PII-TRACE) by Perplexity AI (`perplexity-ai/PII-TRACE`), Hugging Face, revision `1c3eb67bbd43e8571b4433a9d3d76271f9970eb9` | open, no access request | 2,250 | `pii-trace` |
 | `spy` | [SPY](https://huggingface.co/datasets/mks-logic/SPY) by Savkin, Ionov and Konovalov (`mks-logic/SPY`), Hugging Face, revision `093be5a0235c9e15bc1c364f10ac48b9563de34c` | open, generated on your machine with SPY's own script | 8,688 | `spy` |
-| `piibench` | [PIIBench](https://huggingface.co/datasets/Pritesh-2711/pii-bench) by Pritesh Jha (`Pritesh-2711/pii-bench`, arXiv 2604.15776), Hugging Face, revision `713f76a486e83c498ab173076abc9cca63918ae3` | open, no access request | 64,977 | `piibench` |
+| `piibench` | [PIIBench](https://huggingface.co/datasets/Pritesh-2711/pii-bench) by Pritesh Jha (`Pritesh-2711/pii-bench`, arXiv 2604.15776), Hugging Face, revision `713f76a486e83c498ab173076abc9cca63918ae3` | open, no access request | 13,874 | `piibench` |
 
 The two PII Arena sets use the same `pii-arena/` folder. `pii-arena-en` is seven parts and `pii-arena-multi` is four.
 
@@ -232,7 +232,7 @@ huggingface-cli download Pritesh-2711/pii-bench data/test.jsonl --repo-type data
 sha256sum "$DATA/piibench/data/test.jsonl"   # 5530244cd2322331dc968494094bf36c0785e75afa5c1ba59ec62a948bc9ed2c
 ```
 
-PIIBench merges ten public datasets and marks each line with its source. The loader leaves out two of them, `ai4privacy_400k` (22,569 documents) and `ai4privacy_300k` (12,301 documents), because Opami Protect (protect-v1) was trained on ai4privacy data and those documents overlap its training set. They are never loaded, so no score, pooled figure or per-part row includes them. The other eight parts are used: `conll2003`, `few_nerd`, `finer_139`, `gretel_finance`, `isotonic_pii_200k`, `multinerd`, `nvidia_nemotron` and `wikiann`, 64,977 documents with 209,075 gold spans. The file has token labels, so the loader turns them into code-point offsets by finding each token in the text; 155 `isotonic_pii_200k` documents whose tokens do not fit their text are left out and counted in one warning line. The loader warns if the file's sha256 differs from the one we used.
+PIIBench merges ten public datasets and marks each line with its source. The loader uses two of them, `nvidia_nemotron` (10,000 documents) and `gretel_finance` (3,874 documents), 13,874 documents with 107,490 gold spans. The other parts are never loaded, so no score, pooled figure or per-part row includes them. `ai4privacy_400k` (22,569 documents) and `ai4privacy_300k` (12,301 documents) are left out because Opami Protect (protect-v1) was trained on ai4privacy data and those documents overlap its training set. `isotonic_pii_200k` is left out because it is a probable mirror of ai4privacy `pii-masking-200k` and overlaps the training data. `conll2003`, `few_nerd`, `multinerd`, `wikiann` and `finer_139` are left out because they carry general NER labels and are not a PII test. The file has token labels, so the loader turns them into code-point offsets by finding each token in the text. The loader warns if the file's sha256 differs from the one we used.
 
 ### Generate SPY
 

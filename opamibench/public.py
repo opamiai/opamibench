@@ -286,21 +286,25 @@ def arena_labels(parts):
 
 PIIBENCH_REVISION = '713f76a486e83c498ab173076abc9cca63918ae3'
 PIIBENCH_TRAINED_ON = ['ai4privacy_300k', 'ai4privacy_400k']
-PIIBENCH_PARTS = {'conll2003': 1446, 'few_nerd': 13044, 'finer_139': 10375, 'gretel_finance': 3874,
-                  'isotonic_pii_200k': 14334, 'multinerd': 9130, 'nvidia_nemotron': 10000, 'wikiann': 2774}
-PIIBENCH_LABELS = ['account_number', 'account_pin', 'address', 'age', 'amount', 'api_key', 'bank_routing_number',
-    'bban', 'bic', 'biometric_identifier', 'blood_type', 'certificate_license_number', 'city', 'company',
-    'company_name', 'coordinate', 'country', 'county', 'credit_card', 'credit_card_number',
-    'credit_card_security_code', 'credit_debit_card', 'crypto_address', 'currency', 'customer_id', 'cvv', 'date',
-    'date_of_birth', 'date_time', 'device_identifier', 'driver_license_number', 'education_level', 'email',
-    'employee_id', 'employment_status', 'fax_number', 'financial_entity', 'first_name', 'gender',
-    'health_plan_beneficiary_number', 'http_cookie', 'iban', 'ip_address', 'ipv4', 'ipv6', 'job', 'language',
-    'last_name', 'license_plate', 'loc', 'local_latlng', 'mac_address', 'medical_record_number', 'misc', 'name',
-    'national_id', 'occupation', 'org', 'passport_number', 'password', 'person', 'phone', 'phone_number', 'pin',
-    'political_view', 'postcode', 'race_ethnicity', 'religious_belief', 'sexuality', 'ssn', 'state',
-    'street_address', 'swift_bic', 'swift_bic_code', 'tax_id', 'time', 'unique_id', 'url', 'user_name',
-    'username', 'vehicle', 'vehicle_identifier']
-_WORDPIECE = {'isotonic_pii_200k'}
+PIIBENCH_PARTS = {'gretel_finance': 3874, 'nvidia_nemotron': 10000}
+PIIBENCH_EXCLUDED = {
+    'isotonic_pii_200k': 'probable ai4privacy pii-masking-200k mirror, overlaps training data',
+    'conll2003': 'general NER labels, not a PII test',
+    'few_nerd': 'general NER labels, not a PII test',
+    'multinerd': 'general NER labels, not a PII test',
+    'wikiann': 'general NER labels, not a PII test',
+    'finer_139': 'general NER labels, not a PII test',
+}
+PIIBENCH_LABELS = ['account_number', 'account_pin', 'age', 'api_key', 'bank_routing_number', 'bban',
+    'biometric_identifier', 'blood_type', 'certificate_license_number', 'city', 'company', 'company_name',
+    'coordinate', 'country', 'county', 'credit_card_number', 'credit_card_security_code', 'credit_debit_card',
+    'customer_id', 'cvv', 'date', 'date_of_birth', 'date_time', 'device_identifier', 'driver_license_number',
+    'education_level', 'email', 'employee_id', 'employment_status', 'fax_number', 'first_name', 'gender',
+    'health_plan_beneficiary_number', 'http_cookie', 'iban', 'ipv4', 'ipv6', 'language', 'last_name',
+    'license_plate', 'local_latlng', 'mac_address', 'medical_record_number', 'name', 'national_id',
+    'occupation', 'passport_number', 'password', 'phone_number', 'pin', 'political_view', 'postcode',
+    'race_ethnicity', 'religious_belief', 'sexuality', 'ssn', 'state', 'street_address', 'swift_bic',
+    'swift_bic_code', 'tax_id', 'time', 'unique_id', 'url', 'user_name', 'vehicle_identifier']
 _UNALIGNED = ('', '[UNK]')
 
 
@@ -315,11 +319,10 @@ def _fold(text):
     return ''.join(out), idx
 
 
-def piibench_ranges(source, tokens, text):
+def piibench_ranges(tokens, text):
     """Code-point range of each token inside text, or None for a token with no place in it ('' and '[UNK]').
 
     Tokens are searched in order, each after the end of the one before, on accent-folded lower-cased text
-    (the isotonic part stores lower-cased, accent-stripped word pieces; a `##` prefix is dropped there only).
     Returns None for the whole list when a token cannot be found.
     """
     low, idx = _fold(text)
@@ -328,8 +331,6 @@ def piibench_ranges(source, tokens, text):
         if tok in _UNALIGNED:
             out.append(None)
             continue
-        if source in _WORDPIECE and tok.startswith('##') and len(tok) > 2:
-            tok = tok[2:]
         piece = _fold(tok)[0]
         i = low.find(piece, pos) if piece else -1
         if i < 0:
@@ -360,25 +361,26 @@ def piibench_gold(labels, ranges):
 
 
 def load_piibench(folder, set_id):
-    """PIIBench released test split (Pritesh Jha, arXiv 2604.15776), the parts that are not ai4privacy.
+    """PIIBench released test split (Pritesh Jha, arXiv 2604.15776), the two PII parts only.
 
     Reads data/test.jsonl (100,002 lines: tokens, labels (BIO), source, text). Each line is one document and its
-    `source` is its part. Left out, never yielded, so no score, pooled figure or breakdown row includes them:
-    the `trained_on` parts ai4privacy_400k (22,569 documents, 24,151 gold spans) and ai4privacy_300k (12,301
-    documents, 73,083 gold spans), because Opami Protect (protect-v1) trained on ai4privacy data and the
-    overlap would inflate its figure. The other eight parts (see `parts`) are yielded.
+    `source` is its part. Only nvidia_nemotron (10,000 documents, 83,498 gold spans) and gretel_finance (3,874
+    documents, 23,992 gold spans) are yielded: 13,874 documents and 107,490 gold spans. Every other part is
+    skipped, never yielded and never an error, so no score, pooled figure or breakdown row includes it: the
+    `trained_on` parts ai4privacy_400k and ai4privacy_300k (Opami Protect trained on ai4privacy data and the
+    overlap would inflate its figure) and the `excluded` parts, each with its reason in the registry
+    (isotonic_pii_200k, a probable ai4privacy pii-masking-200k mirror; conll2003, few_nerd, multinerd, wikiann
+    and finer_139, general NER labels and not a PII test).
 
     The release stores tokens and labels, and `text` is the source text (or the tokens joined by spaces).
     Offsets are made by piibench_ranges and piibench_gold: a span runs from its first token's start to its last
-    token's end, in code points. Whitespace-split parts (nemotron, gretel) label whole tokens, so a gold span
-    can include punctuation stuck to a word. A document whose tokens cannot be placed in its text, or whose
-    labelled token is '[UNK]', is left out and counted: one warning line names how many (155 documents of
-    isotonic_pii_200k in the pinned file, so `parts` holds the documents that remain). Orphan I- labels
-    (finer_139 has 1,817) open a span. The yielded parts hold 64,977 documents and 209,075 gold spans. Id:
-    `<part>:<line from 1 in test.jsonl>`, no text. Language: `en` for the English parts; gretel_finance and
-    isotonic_pii_200k mix languages and the file has no language field, so they are `und` (counted under "other").
+    token's end, in code points. Both parts are whitespace-split and label whole tokens, so a gold span can
+    include punctuation stuck to a word. A document whose tokens cannot be placed in its text, or whose
+    labelled token is '[UNK]', is left out and counted in one warning line (none in the pinned file). Orphan I-
+    labels open a span. Id: `<part>:<line from 1 in test.jsonl>`, no text. Language: `en` for nvidia_nemotron;
+    gretel_finance mixes languages and the file has no language field, so it is `und` (counted under "other").
     """
-    skip = set(PUBLIC_SETS[set_id]['trained_on'])
+    skip = set(PUBLIC_SETS[set_id]['trained_on']) | set(PUBLIC_SETS[set_id].get('excluded', {}))
     english = PUBLIC_SETS[set_id]['english']
     dropped = Counter()
     with open(folder / 'data' / 'test.jsonl', encoding='utf-8') as f:
@@ -392,7 +394,7 @@ def load_piibench(folder, set_id):
                 raise ValueError(f'{set_id}: document {doc_id}: unknown part {part!r}')
             if len(row['tokens']) != len(row['labels']):
                 raise ValueError(f'{set_id}: document {doc_id}: tokens and labels differ in length')
-            ranges = piibench_ranges(part, row['tokens'], row['text'])
+            ranges = piibench_ranges(row['tokens'], row['text'])
             gold = piibench_gold(row['labels'], ranges) if ranges is not None else None
             if gold is None:
                 dropped[part] += 1
@@ -424,8 +426,9 @@ def arena_files(parts):
 # no pin exists}), parts ({part: rows}), rows (total) and loader(folder, set_id),
 # which yields documents {id, part, lang, text, gold: [{start, end, type}]}.
 # labels: every gold type the set's loader can yield (the check in tests/test_id_types.py uses it).
-# Optional fields: trained_on (list of system names known to have trained on the set, default empty; on `piibench`
-# it lists the source parts the loader never yields) and
+# Optional fields: trained_on (list of parts left out because Opami Protect was trained on them, default empty;
+# on `piibench` these are source parts the loader never yields), excluded ({part: reason}, parts left out for
+# another reason, same meaning: the loader never yields them, default empty) and
 # hash_hint (text appended to the sha256 warning line, default empty).
 PUBLIC_SETS = {
     'pii-arena-en': {
@@ -538,12 +541,12 @@ PUBLIC_SETS = {
         'hash_hint': SPY_HINT,
     },
     'piibench': {
-        'name': 'PIIBench (parts that are not ai4privacy)',
+        'name': 'PIIBench (PII parts: nvidia_nemotron, gretel_finance)',
         'maker': 'PIIBench (Pritesh Jha, arXiv 2604.15776), Hugging Face, Apache 2.0 on the dataset; the parts keep their own licences',
         'url': 'https://huggingface.co/datasets/Pritesh-2711/pii-bench',
         'revision': PIIBENCH_REVISION,
-        'access': ('download data/test.jsonl at the pinned revision into piibench/data/; the ai4privacy_300k and '
-                   'ai4privacy_400k lines in it are skipped by the loader'),
+        'access': ('download data/test.jsonl at the pinned revision into piibench/data/; the loader yields only the '
+                   'nvidia_nemotron and gretel_finance lines and skips the rest'),
         'rule': 'redact',
         'folder': 'piibench',
         'files': {'data/test.jsonl': '5530244cd2322331dc968494094bf36c0785e75afa5c1ba59ec62a948bc9ed2c'},
@@ -552,7 +555,8 @@ PUBLIC_SETS = {
         'labels': PIIBENCH_LABELS,
         'loader': load_piibench,
         'trained_on': PIIBENCH_TRAINED_ON,
-        'english': ['conll2003', 'few_nerd', 'finer_139', 'multinerd', 'nvidia_nemotron', 'wikiann'],
+        'excluded': PIIBENCH_EXCLUDED,
+        'english': ['nvidia_nemotron'],
     },
 }
 

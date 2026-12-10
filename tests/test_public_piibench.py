@@ -35,9 +35,10 @@ ROWS = [
     # an orphan I- label opens a span; a [UNK] token on an O label is fine
     rec('finer_139', 'Total [x] 5 units', ['Total', '[UNK]', '5', 'units'], ['O', 'O', 'I-FINANCIAL_ENTITY', 'O']),
     # a labelled [UNK] token has no place in the text: the document is left out
-    rec('isotonic_pii_200k', 'Hello ???', ['hello', '[UNK]'], ['O', 'B-PERSON']),
+    rec('gretel_finance', 'Hello ???', ['Hello', '[UNK]'], ['O', 'B-NAME']),
 ]
-KEPT = ['few_nerd:2', 'isotonic_pii_200k:4', 'nvidia_nemotron:5', 'gretel_finance:6', 'finer_139:7']
+KEPT = ['nvidia_nemotron:5', 'gretel_finance:6']
+LEFT_OUT = ['ai4privacy_400k:1', 'few_nerd:2', 'ai4privacy_300k:3', 'isotonic_pii_200k:4', 'finer_139:7']
 
 
 class PiiBench(unittest.TestCase):
@@ -71,8 +72,7 @@ class PiiBench(unittest.TestCase):
         for _, doc_id in docs:
             self.assertRegex(doc_id, r'^[a-z0-9_]+:\d+$')
         self.assertEqual({d['part']: d['lang'] for d in docs.values()},
-                         {'few_nerd': 'en', 'isotonic_pii_200k': 'und', 'nvidia_nemotron': 'en',
-                          'gretel_finance': 'und', 'finer_139': 'en'})
+                         {'nvidia_nemotron': 'en', 'gretel_finance': 'und'})
 
     def test_no_ai4privacy_document(self):
         docs, _ = self.load()
@@ -81,22 +81,30 @@ class PiiBench(unittest.TestCase):
         self.assertEqual(PUBLIC_SETS[SET]['trained_on'], ['ai4privacy_300k', 'ai4privacy_400k'])
         self.assertFalse(set(PUBLIC_SETS[SET]['trained_on']) & set(PUBLIC_SETS[SET]['parts']))
 
+    def test_no_trained_on_or_excluded_document(self):
+        docs, err = self.load()
+        spec = PUBLIC_SETS[SET]
+        self.assertEqual({d['part'] for d in docs.values()}, {'nvidia_nemotron', 'gretel_finance'})
+        for _, doc_id in docs:
+            self.assertNotIn(doc_id, LEFT_OUT)
+        self.assertEqual(spec['parts'], {'nvidia_nemotron': 10000, 'gretel_finance': 3874})
+        self.assertEqual(set(spec['excluded']), {'isotonic_pii_200k', 'conll2003', 'few_nerd', 'multinerd',
+                                                 'wikiann', 'finer_139'})
+        self.assertTrue(all(spec['excluded'].values()))
+        self.assertFalse(set(spec['excluded']) & set(spec['parts']))
+        self.assertEqual(spec['english'], ['nvidia_nemotron'])
+        self.assertNotIn('unknown part', err)
+
     def test_offsets_and_labels(self):
-        d = self.doc('few_nerd:2')
-        self.assertEqual(d['gold'], [{'start': 6, 'end': 14, 'type': 'loc'}])
-        d = self.doc('isotonic_pii_200k:4')
-        self.assertEqual([d['text'][g['start']:g['end']] for g in d['gold']], ['Émile Zorbé'])
         d = self.doc('nvidia_nemotron:5')
         self.assertEqual([(d['text'][g['start']:g['end']], g['type']) for g in d['gold']],
                          [('Zed Qux,', 'first_name'), ('555-0100', 'phone_number')])
         self.assertEqual(d['gold'][0]['start'], 2)  # code points, not UTF-16 units
         self.assertEqual(self.doc('gretel_finance:6')['gold'], [])
-        d = self.doc('finer_139:7')
-        self.assertEqual([d['text'][g['start']:g['end']] for g in d['gold']], ['5'])
 
     def test_unalignable_document_left_out_with_one_warning(self):
         docs, err = self.load()
-        self.assertNotIn((SET, 'isotonic_pii_200k:8'), docs)
+        self.assertNotIn((SET, 'gretel_finance:8'), docs)
         lines = err.splitlines()
         self.assertEqual(len(lines), 1)
         self.assertIn('1 documents left out', lines[0])
@@ -114,7 +122,7 @@ class PiiBench(unittest.TestCase):
         with mock.patch('opamibench.public.piibench_gold', return_value=[{'start': 0, 'end': 99, 'type': 'x'}]):
             with self.assertRaises(ValueError) as cm:
                 self.load()
-        self.assertIn('few_nerd:2', str(cm.exception))
+        self.assertIn('nvidia_nemotron:5', str(cm.exception))
 
     def test_registry(self):
         spec = PUBLIC_SETS[SET]
