@@ -1,8 +1,8 @@
-"""The four public test sets: registry, loaders and counting rules.
+"""The public test sets: registry, loaders and counting rules.
 
 The repository holds no copy of these sets. A reader downloads each one from
 its maker into one folder, with one subfolder per maker (`pii-arena`, `redact`,
-`tonic-privacybench`), and passes that folder as `--data`:
+`tonic-privacybench`, `pii-trace`, `spy`), and passes that folder as `--data`:
 
   python -m opamibench run <system> --public <set-id> --data <dir> -o runs/<system>-<set-id>.jsonl
   python -m opamibench score --public <set-id> --data <dir> runs/*.jsonl
@@ -124,6 +124,117 @@ def load_tonic(folder, set_id):
                                 for g in row['ground_truth_spans']]}
 
 
+def check_gold(set_id, doc_id, text, gold):
+    """Stop with the document id when a gold span is not inside the text (a bad download, not a bad system)."""
+    for g in gold:
+        a, b = g['start'], g['end']
+        if type(a) is not int or type(b) is not int or not 0 <= a < b <= len(text):
+            raise ValueError(f'{set_id}: document {doc_id}: gold span {[a, b]} is outside the text '
+                             f'(length {len(text)})')
+
+
+PII_TRACE_PARQUET_SHA256 = '1f37039ca2a9c7a93d7b755e1603d5192424c61e61fcbf2ce9405f26705fd670'
+
+
+def load_pii_trace(folder, set_id):
+    """PII-TRACE (Perplexity, 500 conversations): one document per user message, which is the unit its scorer scores.
+
+    The set's scorer compares exact spans keyed (turn, source, start, end, label), and `start` and `end` are
+    code-point offsets inside one message, not inside the conversation. A document is therefore one message, so
+    the offsets are used as published and nothing is re-based. The 2,653 gold spans all sit in user messages; the
+    assistant replies carry none, are context only and are not documents. A span in an assistant message, or in a
+    turn that does not exist, stops the load. A conversation with no spans (50 of them) still yields its user
+    messages as documents with no gold.
+
+    Id: `<conversation id>:<turn>` (`trace-<uuid>:0`), no text. Part `conversations`. Language `en`.
+    Reads data/train.jsonl, made from the pinned data/train.parquet by `python -m opamibench.prepare_sets
+    pii-trace`, one conversation per line, as the parquet has it: {id, turns: [{turn, user, assistant}], spans}.
+    """
+    with open(folder / 'data' / 'train.jsonl', encoding='utf-8') as f:
+        for line in f:
+            conv = json.loads(line)
+            by_turn = defaultdict(list)
+            for s in conv['spans']:
+                if s['source'] != 'user':
+                    raise ValueError(f"{set_id}: conversation {conv['id']}: a gold span in a {s['source']!r} message "
+                                     'is not supported (the pinned revision has none)')
+                by_turn[s['turn']].append({'start': s['start'], 'end': s['end'], 'type': s['label']})
+            known = {t['turn'] for t in conv['turns']}
+            for t in by_turn:
+                if t not in known:
+                    raise ValueError(f"{set_id}: conversation {conv['id']}: gold span in missing turn {t}")
+            for t in conv['turns']:
+                doc_id = f"{conv['id']}:{t['turn']}"
+                gold = by_turn.get(t['turn'], [])
+                check_gold(set_id, doc_id, t['user'], gold)
+                yield {'id': doc_id, 'part': 'conversations', 'lang': 'en', 'text': t['user'], 'gold': gold}
+
+
+SPY_REVISION = '093be5a0235c9e15bc1c364f10ac48b9563de34c'
+SPY_SEED = 42
+SPY_FAKER = '40.69.0'
+SPY_HINT = (f'SPY is generated, not downloaded: regenerate with SPY.py at commit {SPY_REVISION}, '
+            f'seed {SPY_SEED}, Faker {SPY_FAKER} (python -m opamibench.prepare_sets spy)')
+
+
+def spy_text(tokens, flags):
+    """Text and token end offsets of one SPY row.
+
+    SPY stores tokens, not text. Rule: a token is written as it is, and one space follows it when its
+    trailing_whitespaces flag is true and the token does not already end in whitespace. Tokens in the
+    placeholder files often carry their own trailing space, and the flag disagrees with that for about a
+    fifth of them; this rule never writes two spaces and never drops a flagged one. Returns (text, [(start, end)])
+    where each pair is the token's code-point range without its trailing whitespace.
+    """
+    out, pos, ranges = [], 0, []
+    for tok, flag in zip(tokens, flags):
+        ranges.append((pos, pos + len(tok.rstrip())))
+        out.append(tok)
+        pos += len(tok)
+        if flag and not tok[-1:].isspace():
+            out.append(' ')
+            pos += 1
+    return ''.join(out), ranges
+
+
+def spy_gold(tags, ranges):
+    """Entity spans from BIO tags: a B- tag opens a span, following I- tags of the same type extend it."""
+    gold, cur = [], None
+    for tag, (a, b) in zip(tags, ranges):
+        kind = tag[2:]
+        if tag.startswith('B-'):
+            cur = {'start': a, 'end': b, 'type': kind.lower()}
+            gold.append(cur)
+        elif tag.startswith('I-') and cur is not None and cur['type'] == kind.lower():
+            cur['end'] = b
+        else:
+            cur = None
+    return gold
+
+
+def load_spy(folder, set_id):
+    """SPY medical consultations and legal questions, generated with SPY's own script (see SPY_HINT).
+
+    Each line of <part>.jsonl is one document: tokens, trailing_whitespaces, ent_tags (BIO) and labels. The token
+    data becomes text and code-point offsets with spy_text (the text is the tokens joined as described there) and
+    spy_gold (a B- tag opens a span, I- tags of the same type extend it, the span runs from its first token's
+    start to its last token's end, trailing whitespace excluded). Id: `<part>:<line from 1>`, no text.
+    Language `en`. Types are the lower-cased tag names: name, email, phone_num, address, url, username, id_num.
+    """
+    for part in PUBLIC_SETS[set_id]['parts']:
+        with open(folder / f'{part}.jsonl', encoding='utf-8') as f:
+            for n, line in enumerate(f, 1):
+                row = json.loads(line)
+                doc_id = f'{part}:{n}'
+                if not len(row['tokens']) == len(row['ent_tags']) == len(row['trailing_whitespaces']):
+                    raise ValueError(f'{set_id}: document {doc_id}: tokens, ent_tags and trailing_whitespaces '
+                                     'differ in length')
+                text, ranges = spy_text(row['tokens'], row['trailing_whitespaces'])
+                gold = spy_gold(row['ent_tags'], ranges)
+                check_gold(set_id, doc_id, text, gold)
+                yield {'id': doc_id, 'part': part, 'lang': 'en', 'text': text, 'gold': gold}
+
+
 ARENA = {
     'maker': 'PII Arena (Quakeer444), MIT License',
     'url': 'https://github.com/Quakeer444/pii-arena',
@@ -142,6 +253,8 @@ def arena_files(parts):
 # (subfolder of --data), files ({path inside folder: pinned sha256, or None where
 # no pin exists}), parts ({part: rows}), rows (total) and loader(folder, set_id),
 # which yields documents {id, part, lang, text, gold: [{start, end, type}]}.
+# Optional fields: trained_on (list of system names known to have trained on the set, default empty) and
+# hash_hint (text appended to the sha256 warning line, default empty).
 PUBLIC_SETS = {
     'pii-arena-en': {
         **ARENA, 'name': 'PII Arena English',
@@ -211,6 +324,41 @@ PUBLIC_SETS = {
         'rows': 5854,
         'loader': load_tonic,
     },
+    'pii-trace': {
+        'name': 'PII-TRACE',
+        'maker': 'Perplexity AI (PII-TRACE, 500 conversations), Hugging Face, MIT in the dataset files',
+        'url': 'https://huggingface.co/datasets/perplexity-ai/PII-TRACE',
+        'revision': '1c3eb67bbd43e8571b4433a9d3d76271f9970eb9',
+        'access': ('download data/train.parquet at the pinned revision (sha256 ' + PII_TRACE_PARQUET_SHA256 + '), then '
+                   'run `python -m opamibench.prepare_sets pii-trace <train.parquet> <data>/pii-trace` (needs pyarrow) '
+                   'to write data/train.jsonl'),
+        'rule': 'redact',
+        'folder': 'pii-trace',
+        'files': {'data/train.jsonl': '122bba28d8198656ed672c34e9296bddea74bdcccbf7c3753257d5f6110f57eb'},
+        'parts': {'conversations': 2250},
+        'rows': 2250,
+        'loader': load_pii_trace,
+        'hash_hint': 'data/train.jsonl must be made from the parquet with sha256 ' + PII_TRACE_PARQUET_SHA256,
+    },
+    'spy': {
+        'name': 'SPY (medical consultations and legal questions)',
+        'maker': 'SPY (Savkin, Ionov, Konovalov; mks-logic), Hugging Face, CC BY 4.0',
+        'url': 'https://huggingface.co/datasets/mks-logic/SPY',
+        'revision': SPY_REVISION,
+        'access': (f'check out the pinned revision, then run `python -m opamibench.prepare_sets spy <checkout> {SPY_SEED} '
+                   f'<data>/spy` with Faker {SPY_FAKER} (needs faker, pandas, tqdm, datasets); it runs SPY.py as shipped '
+                   f'with seed {SPY_SEED}'),
+        'rule': 'redact',
+        'folder': 'spy',
+        'files': {
+            'legal_questions.jsonl': 'c364f0e42f1aa06f8fd99f749d5d50f58224871a826fcec134bafaee1f923c2b',
+            'medical_consultations.jsonl': '32dbf22d2ae02f5565d546b04a25c592d96f5bfc60d7bc294ba31fe249866af6',
+        },
+        'parts': {'medical_consultations': 4491, 'legal_questions': 4197},
+        'rows': 8688,
+        'loader': load_spy,
+        'hash_hint': SPY_HINT,
+    },
 }
 
 
@@ -219,8 +367,10 @@ class PublicDocs(dict):
     data_matches_published = True
 
 
-def sha256_check(path, expected):
-    """True when the file's sha256 is `expected`; otherwise one warning line on stderr and False."""
+def sha256_check(path, expected, hint=''):
+    """True when the file's sha256 is `expected`; otherwise one warning line on stderr and False.
+
+    A non-empty hint is appended to the same line."""
     h = hashlib.sha256()
     with open(path, 'rb') as f:
         for block in iter(lambda: f.read(1 << 20), b''):
@@ -228,7 +378,8 @@ def sha256_check(path, expected):
     if h.hexdigest() == expected.lower():
         return True
     print(f'warning: {path} differs from the file of the published run (sha256 {h.hexdigest()}, '
-          f'expected {expected}); scores may not match the published figures', file=sys.stderr)
+          f'expected {expected}); scores may not match the published figures'
+          + (f'; {hint}' if hint else ''), file=sys.stderr)
     return False
 
 
@@ -252,7 +403,7 @@ def load_public(set_id, data_dir):
         path = folder / rel
         if not path.is_file():
             raise missing(set_id, path)
-        if expected and not sha256_check(path, expected):
+        if expected and not sha256_check(path, expected, spec.get('hash_hint', '')):
             docs.data_matches_published = False
     for d in spec['loader'](folder, set_id):
         doc = {**d, 'set': set_id}

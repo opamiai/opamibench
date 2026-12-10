@@ -185,6 +185,8 @@ DATA=$PWD/downloads                      # the folder you will pass as --data
 | `pii-arena-multi` | the same repository and commit | the `redact-multi` part comes from REDACT, which needs an access request to its maker on Hugging Face ([`guneeshv/REDACT-PII-Benchmark`](https://huggingface.co/datasets/guneeshv/REDACT-PII-Benchmark), revision `1d7fef6`) | 4,000 | `pii-arena` |
 | `redact` | [REDACT PII Benchmark](https://huggingface.co/datasets/guneeshv/REDACT-PII-Benchmark) (`guneeshv/REDACT-PII-Benchmark`), Hugging Face, revision `1d7fef6` | needs an access request to its maker on Hugging Face | 1,000 | `redact` |
 | `tonic-privacybench` | [Tonic PrivacyBench v2.5](https://huggingface.co/datasets/TonicAI/Privacy-Bench) by Tonic.ai (`TonicAI/Privacy-Bench`), Hugging Face, revision `a79d9e80c5ee68f5dd79da8452e5eb1e1ba97a1e` | open, no access request | 5,854 | `tonic-privacybench` |
+| `pii-trace` | [PII-TRACE](https://huggingface.co/datasets/perplexity-ai/PII-TRACE) by Perplexity AI (`perplexity-ai/PII-TRACE`), Hugging Face, revision `1c3eb67bbd43e8571b4433a9d3d76271f9970eb9` | open, no access request | 2,250 | `pii-trace` |
+| `spy` | [SPY](https://huggingface.co/datasets/mks-logic/SPY) by Savkin, Ionov and Konovalov (`mks-logic/SPY`), Hugging Face, revision `093be5a0235c9e15bc1c364f10ac48b9563de34c` | open, generated on your machine with SPY's own script | 8,688 | `spy` |
 
 The two PII Arena sets use the same `pii-arena/` folder. `pii-arena-en` is seven parts and `pii-arena-multi` is four.
 
@@ -207,6 +209,30 @@ huggingface-cli download TonicAI/Privacy-Bench --repo-type dataset --revision a7
 ```
 
 The loader reads the 12 `tonic-privacybench/human_annotations/*.jsonl` files, one document per line, and warns if a file's sha256 differs from the one we used.
+
+### Download PII-TRACE
+
+No access request is needed. The set is 500 conversations in one parquet file, which the standard library cannot read, so one conversion step is needed (it needs `pyarrow`). A document is one user message: the set scores exact spans per message, and its offsets are relative to that message. 500 conversations give 2,250 documents.
+
+```bash
+huggingface-cli download perplexity-ai/PII-TRACE data/train.parquet --repo-type dataset --revision 1c3eb67bbd43e8571b4433a9d3d76271f9970eb9 --local-dir "$DATA/pii-trace-download"
+sha256sum "$DATA/pii-trace-download/data/train.parquet"   # 1f37039ca2a9c7a93d7b755e1603d5192424c61e61fcbf2ce9405f26705fd670
+python -m opamibench.prepare_sets pii-trace "$DATA/pii-trace-download/data/train.parquet" "$DATA/pii-trace"
+```
+
+The loader reads `pii-trace/data/train.jsonl` and warns if its sha256 differs from the one we used.
+
+### Generate SPY
+
+SPY ships text with placeholders and fills them with fake names, emails and numbers when it loads. The result depends on the generator version, so the pinned settings are: revision `093be5a0235c9e15bc1c364f10ac48b9563de34c`, seed `42`, Faker `40.69.0`. You need Git and Python with `faker==40.69.0`, `pandas`, `tqdm` and `datasets`. `prepare_sets` runs SPY's own `SPY.py` functions unchanged; the only addition is that it also seeds Python's `random` module, which `SPY.py` uses to shuffle and never seeds.
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/datasets/mks-logic/SPY "$DATA/spy-code"
+git -C "$DATA/spy-code" checkout 093be5a0235c9e15bc1c364f10ac48b9563de34c
+python -m opamibench.prepare_sets spy "$DATA/spy-code" 42 "$DATA/spy"
+```
+
+This writes `spy/legal_questions.jsonl` (4,197 documents) and `spy/medical_consultations.jsonl` (4,491). The loader turns SPY's tokens into text and code-point offsets and warns if a file's sha256 differs from the one we used; the warning names the commit, seed and Faker version to check.
 
 ### Build the PII Arena files
 

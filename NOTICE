@@ -12,7 +12,9 @@ The models and services this benchmark can call keep their own licences and
 terms. opamibench downloads models from Hugging Face at the pinned revisions in
 opamibench/systems.json and does not redistribute them.
 
-The four public test sets (PII Arena English and multilingual by Quakeer444, REDACT by guneeshv on Hugging Face, Tonic PrivacyBench v2.5 by Tonic.ai) keep their makers' licences and terms and are not redistributed here. predictions/public/ holds only character offsets and document ids of tool outputs.
+The public test sets (PII Arena English and multilingual by Quakeer444, REDACT by guneeshv on Hugging Face, Tonic PrivacyBench v2.5 by Tonic.ai, PII-TRACE by Perplexity AI, SPY by Savkin, Ionov and Konovalov) keep their makers' licences and terms and are not redistributed here. predictions/public/ holds only character offsets and document ids of tool outputs.
+
+PII-TRACE, Copyright (c) 2026 Perplexity, Inc., MIT License (the LICENSE file of the dataset at the pinned revision). SPY, Savkin, Ionov and Konovalov, CC BY 4.0 (the dataset card of mks-logic/SPY). Neither set is redistributed here.
 
 Protegrity-PII, © Protegrity. predictions/protegrity.jsonl and predictions/public/<set-id>/protegrity.jsonl hold the outputs of Protegrity/protegrity-pii (revision 4a19abe5), made under its model licence, which allows non-commercial use including benchmarking with this credit. These files are outside the CC BY 4.0 grant in LICENSE-DATA and stay under that model licence. The model is not redistributed here.
 
