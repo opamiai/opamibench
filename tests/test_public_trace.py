@@ -22,7 +22,7 @@ CONVS = [
                {'turn': 2, 'user': 'Mail zq@example.com or é\U0001f600 12', 'assistant': 'Sent.'}],
      'spans': [{'label': 'private_person', 'turn': 0, 'source': 'user', 'start': 9, 'end': 16, 'text': 'Zed Qux'},
                {'label': 'private_email', 'turn': 2, 'source': 'user', 'start': 5, 'end': 19, 'text': 'zq@example.com'},
-               {'label': 'account_number', 'turn': 2, 'source': 'user', 'start': 23, 'end': 25, 'text': '12'}]},
+               {'label': 'account_number', 'turn': 2, 'source': 'user', 'start': 26, 'end': 28, 'text': '12'}]},
     {'id': 'trace-bbb',
      'turns': [{'turn': 0, 'user': 'Nothing private.', 'assistant': 'Fine.'}],
      'spans': []},

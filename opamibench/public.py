@@ -345,7 +345,7 @@ PUBLIC_SETS = {
         'maker': 'SPY (Savkin, Ionov, Konovalov; mks-logic), Hugging Face, CC BY 4.0',
         'url': 'https://huggingface.co/datasets/mks-logic/SPY',
         'revision': SPY_REVISION,
-        'access': (f'check out the pinned revision, then run `python -m opamibench.prepare_sets spy <checkout> {SPY_SEED} '
+        'access': (f'check out the pinned revision {SPY_REVISION}, then run `python -m opamibench.prepare_sets spy <checkout> {SPY_SEED} '
                    f'<data>/spy` with Faker {SPY_FAKER} (needs faker, pandas, tqdm, datasets); it runs SPY.py as shipped '
                    f'with seed {SPY_SEED}'),
         'rule': 'redact',
