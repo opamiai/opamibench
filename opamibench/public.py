@@ -2,7 +2,7 @@
 
 The repository holds no copy of these sets. A reader downloads each one from
 its maker into one folder, with one subfolder per maker (`pii-arena`, `redact`,
-`tonic-privacybench`, `pii-trace`, `spy`), and passes that folder as `--data`:
+`tonic-privacybench`, `pii-trace`, `spy`, `piibench`), and passes that folder as `--data`:
 
   python -m opamibench run <system> --public <set-id> --data <dir> -o runs/<system>-<set-id>.jsonl
   python -m opamibench score --public <set-id> --data <dir> runs/*.jsonl
@@ -26,6 +26,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -283,6 +284,127 @@ def arena_labels(parts):
     return sorted({l for p in parts for l in ARENA_LABELS[p]})
 
 
+PIIBENCH_REVISION = '713f76a486e83c498ab173076abc9cca63918ae3'
+PIIBENCH_TRAINED_ON = ['ai4privacy_300k', 'ai4privacy_400k']
+PIIBENCH_PARTS = {'conll2003': 1446, 'few_nerd': 13044, 'finer_139': 10375, 'gretel_finance': 3874,
+                  'isotonic_pii_200k': 14334, 'multinerd': 9130, 'nvidia_nemotron': 10000, 'wikiann': 2774}
+PIIBENCH_LABELS = ['account_number', 'account_pin', 'address', 'age', 'amount', 'api_key', 'bank_routing_number',
+    'bban', 'bic', 'biometric_identifier', 'blood_type', 'certificate_license_number', 'city', 'company',
+    'company_name', 'coordinate', 'country', 'county', 'credit_card', 'credit_card_number',
+    'credit_card_security_code', 'credit_debit_card', 'crypto_address', 'currency', 'customer_id', 'cvv', 'date',
+    'date_of_birth', 'date_time', 'device_identifier', 'driver_license_number', 'education_level', 'email',
+    'employee_id', 'employment_status', 'fax_number', 'financial_entity', 'first_name', 'gender',
+    'health_plan_beneficiary_number', 'http_cookie', 'iban', 'ip_address', 'ipv4', 'ipv6', 'job', 'language',
+    'last_name', 'license_plate', 'loc', 'local_latlng', 'mac_address', 'medical_record_number', 'misc', 'name',
+    'national_id', 'occupation', 'org', 'passport_number', 'password', 'person', 'phone', 'phone_number', 'pin',
+    'political_view', 'postcode', 'race_ethnicity', 'religious_belief', 'sexuality', 'ssn', 'state',
+    'street_address', 'swift_bic', 'swift_bic_code', 'tax_id', 'time', 'unique_id', 'url', 'user_name',
+    'username', 'vehicle', 'vehicle_identifier']
+_WORDPIECE = {'isotonic_pii_200k'}
+_UNALIGNED = ('', '[UNK]')
+
+
+def _fold(text):
+    """Lower-cased text without accents, and for each folded character the index of its source character."""
+    out, idx = [], []
+    for i, ch in enumerate(text):
+        for c in unicodedata.normalize('NFD', ch.lower()):
+            if not unicodedata.combining(c):
+                out.append(c)
+                idx.append(i)
+    return ''.join(out), idx
+
+
+def piibench_ranges(source, tokens, text):
+    """Code-point range of each token inside text, or None for a token with no place in it ('' and '[UNK]').
+
+    Tokens are searched in order, each after the end of the one before, on accent-folded lower-cased text
+    (the isotonic part stores lower-cased, accent-stripped word pieces; a `##` prefix is dropped there only).
+    Returns None for the whole list when a token cannot be found.
+    """
+    low, idx = _fold(text)
+    pos, out = 0, []
+    for tok in tokens:
+        if tok in _UNALIGNED:
+            out.append(None)
+            continue
+        if source in _WORDPIECE and tok.startswith('##') and len(tok) > 2:
+            tok = tok[2:]
+        piece = _fold(tok)[0]
+        i = low.find(piece, pos) if piece else -1
+        if i < 0:
+            return None
+        out.append((idx[i], idx[i + len(piece) - 1] + 1))
+        pos = i + len(piece)
+    return out
+
+
+def piibench_gold(labels, ranges):
+    """Spans from BIO labels: B- opens a span, following I- of the same type extend it (an I- with no open span opens one).
+
+    A labelled token with no range makes the document unusable: returns None."""
+    gold, cur = [], None
+    for lab, rng in zip(labels, ranges):
+        if lab == 'O':
+            cur = None
+            continue
+        if rng is None:
+            return None
+        kind = lab[2:].lower()
+        if lab.startswith('I-') and cur is not None and cur['type'] == kind:
+            cur['end'] = rng[1]
+        else:
+            cur = {'start': rng[0], 'end': rng[1], 'type': kind}
+            gold.append(cur)
+    return gold
+
+
+def load_piibench(folder, set_id):
+    """PIIBench released test split (Pritesh Jha, arXiv 2604.15776), the parts that are not ai4privacy.
+
+    Reads data/test.jsonl (100,002 lines: tokens, labels (BIO), source, text). Each line is one document and its
+    `source` is its part. Left out, never yielded, so no score, pooled figure or breakdown row includes them:
+    the `trained_on` parts ai4privacy_400k (22,569 documents, 24,151 gold spans) and ai4privacy_300k (12,301
+    documents, 73,083 gold spans), because Opami Protect (protect-v1) trained on ai4privacy data and the
+    overlap would inflate its figure. The other eight parts (see `parts`) are yielded.
+
+    The release stores tokens and labels, and `text` is the source text (or the tokens joined by spaces).
+    Offsets are made by piibench_ranges and piibench_gold: a span runs from its first token's start to its last
+    token's end, in code points. Whitespace-split parts (nemotron, gretel) label whole tokens, so a gold span
+    can include punctuation stuck to a word. A document whose tokens cannot be placed in its text, or whose
+    labelled token is '[UNK]', is left out and counted: one warning line names how many (155 documents of
+    isotonic_pii_200k in the pinned file, so `parts` holds the documents that remain). Orphan I- labels
+    (finer_139 has 1,817) open a span. The yielded parts hold 64,977 documents and 209,075 gold spans. Id:
+    `<part>:<line from 1 in test.jsonl>`, no text. Language: `en` for the English parts; gretel_finance and
+    isotonic_pii_200k mix languages and the file has no language field, so they are `und` (counted under "other").
+    """
+    skip = set(PUBLIC_SETS[set_id]['trained_on'])
+    english = PUBLIC_SETS[set_id]['english']
+    dropped = Counter()
+    with open(folder / 'data' / 'test.jsonl', encoding='utf-8') as f:
+        for n, line in enumerate(f, 1):
+            row = json.loads(line)
+            part = row['source']
+            if part in skip:
+                continue
+            doc_id = f'{part}:{n}'
+            if part not in PUBLIC_SETS[set_id]['parts']:
+                raise ValueError(f'{set_id}: document {doc_id}: unknown part {part!r}')
+            if len(row['tokens']) != len(row['labels']):
+                raise ValueError(f'{set_id}: document {doc_id}: tokens and labels differ in length')
+            ranges = piibench_ranges(part, row['tokens'], row['text'])
+            gold = piibench_gold(row['labels'], ranges) if ranges is not None else None
+            if gold is None:
+                dropped[part] += 1
+                continue
+            check_gold(set_id, doc_id, row['text'], gold)
+            yield {'id': doc_id, 'part': part, 'lang': 'en' if part in english else 'und',
+                   'text': row['text'], 'gold': gold}
+    if dropped:
+        print(f'warning: {set_id}: {sum(dropped.values())} documents left out because their tokens do not fit '
+              f'their text ({", ".join(f"{k} {v}" for k, v in sorted(dropped.items()))})', file=sys.stderr)
+
+
 ARENA = {
     'maker': 'PII Arena (Quakeer444), MIT License',
     'url': 'https://github.com/Quakeer444/pii-arena',
@@ -302,7 +424,8 @@ def arena_files(parts):
 # no pin exists}), parts ({part: rows}), rows (total) and loader(folder, set_id),
 # which yields documents {id, part, lang, text, gold: [{start, end, type}]}.
 # labels: every gold type the set's loader can yield (the check in tests/test_id_types.py uses it).
-# Optional fields: trained_on (list of system names known to have trained on the set, default empty) and
+# Optional fields: trained_on (list of system names known to have trained on the set, default empty; on `piibench`
+# it lists the source parts the loader never yields) and
 # hash_hint (text appended to the sha256 warning line, default empty).
 PUBLIC_SETS = {
     'pii-arena-en': {
@@ -413,6 +536,23 @@ PUBLIC_SETS = {
         'labels': SPY_LABELS,
         'loader': load_spy,
         'hash_hint': SPY_HINT,
+    },
+    'piibench': {
+        'name': 'PIIBench (parts that are not ai4privacy)',
+        'maker': 'PIIBench (Pritesh Jha, arXiv 2604.15776), Hugging Face, Apache 2.0 on the dataset; the parts keep their own licences',
+        'url': 'https://huggingface.co/datasets/Pritesh-2711/pii-bench',
+        'revision': PIIBENCH_REVISION,
+        'access': ('download data/test.jsonl at the pinned revision into piibench/data/; the ai4privacy_300k and '
+                   'ai4privacy_400k lines in it are skipped by the loader'),
+        'rule': 'redact',
+        'folder': 'piibench',
+        'files': {'data/test.jsonl': '5530244cd2322331dc968494094bf36c0785e75afa5c1ba59ec62a948bc9ed2c'},
+        'parts': PIIBENCH_PARTS,
+        'rows': sum(PIIBENCH_PARTS.values()),
+        'labels': PIIBENCH_LABELS,
+        'loader': load_piibench,
+        'trained_on': PIIBENCH_TRAINED_ON,
+        'english': ['conll2003', 'few_nerd', 'finer_139', 'multinerd', 'nvidia_nemotron', 'wikiann'],
     },
 }
 
