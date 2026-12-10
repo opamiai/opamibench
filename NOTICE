@@ -12,9 +12,11 @@ The models and services this benchmark can call keep their own licences and
 terms. opamibench downloads models from Hugging Face at the pinned revisions in
 opamibench/systems.json and does not redistribute them.
 
-The public test sets (PII Arena English and multilingual by Quakeer444, REDACT by guneeshv on Hugging Face, Tonic PrivacyBench v2.5 by Tonic.ai, PII-TRACE by Perplexity AI, SPY by Savkin, Ionov and Konovalov) keep their makers' licences and terms and are not redistributed here. predictions/public/ holds only character offsets and document ids of tool outputs.
+The public test sets (PII Arena English and multilingual by Quakeer444, REDACT by guneeshv on Hugging Face, Tonic PrivacyBench v2.5 by Tonic.ai, PII-TRACE by Perplexity AI, SPY by Savkin, Ionov and Konovalov, PIIBench by Pritesh Jha) keep their makers' licences and terms and are not redistributed here. predictions/public/ holds only character offsets and document ids of tool outputs.
 
 PII-TRACE, Copyright (c) 2026 Perplexity, Inc., MIT License (the LICENSE file of the dataset at the pinned revision). SPY, Savkin, Ionov and Konovalov, CC BY 4.0 (the dataset card of mks-logic/SPY). Neither set is redistributed here.
+
+PIIBench, Pritesh Jha (arXiv 2604.15776), Apache 2.0 on the dataset card of Pritesh-2711/pii-bench. It merges other makers' datasets, which keep their own licences (among them CC BY-NC-SA 4.0 for multinerd, CC BY-NC 4.0 for Isotonic/pii-masking-200k and non-commercial terms for CoNLL-2003). It is not redistributed here and no PIIBench outputs are published.
 
 Protegrity-PII, © Protegrity. predictions/protegrity.jsonl and predictions/public/<set-id>/protegrity.jsonl hold the outputs of Protegrity/protegrity-pii (revision 4a19abe5), made under its model licence, which allows non-commercial use including benchmarking with this credit. These files are outside the CC BY 4.0 grant in LICENSE-DATA and stay under that model licence. The model is not redistributed here.
 

@@ -78,11 +78,12 @@ class Fixture(unittest.TestCase):
 class Registry(unittest.TestCase):
     def test_registry(self):
         ids = {k for k in PUBLIC_SETS if k != FAKE}
-        self.assertEqual(ids, {'pii-arena-en', 'pii-arena-multi', 'redact', 'tonic-privacybench', 'pii-trace', 'spy'})
+        self.assertEqual(ids, {'pii-arena-en', 'pii-arena-multi', 'redact', 'tonic-privacybench', 'pii-trace', 'spy', 'piibench'})
         folders = {k: PUBLIC_SETS[k]['folder'] for k in ids}
         self.assertEqual(folders, {'pii-arena-en': 'pii-arena', 'pii-arena-multi': 'pii-arena',
                                    'redact': 'redact', 'tonic-privacybench': 'tonic-privacybench',
-                                   'pii-trace': 'pii-trace', 'spy': 'spy'})
+                                   'pii-trace': 'pii-trace', 'spy': 'spy',
+                                   'piibench': 'piibench'})
         for k in ids:
             spec = PUBLIC_SETS[k]
             for field in ('name', 'maker', 'url', 'revision', 'access', 'rule', 'files', 'parts', 'rows', 'loader'):
