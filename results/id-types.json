@@ -40,6 +40,7 @@
   {"set": "pii-arena-en", "label": "PASSPORT", "id_type": "passport"},
   {"set": "pii-arena-en", "label": "ROUTING_NUMBER", "id_type": "routing number"},
   {"set": "pii-arena-en", "label": "SWIFT_BIC", "id_type": "SWIFT BIC"},
+  {"set": "pii-arena-en", "label": "swift_bic", "id_type": "SWIFT BIC"},
   {"set": "pii-arena-en", "label": "TAX_ID", "id_type": "tax ID"},
   {"set": "pii-arena-multi", "label": "CREDITCARDNUMBER", "id_type": "payment card number"},
   {"set": "pii-arena-multi", "label": "DRIVERLICENSENUM", "id_type": "driving licence number"},

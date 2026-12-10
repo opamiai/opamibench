@@ -275,7 +275,7 @@ REDACT_LABELS = [
 TONIC_LABELS = ['ACCOUNT_NUMBER', 'EMAIL_ADDRESS', 'EMPLOYEE_ID', 'LOCATION_ADDRESS', 'NAME_FAMILY', 'NAME_GIVEN',
                 'ORGANIZATION', 'PHONE_NUMBER', 'URL', 'USERNAME']
 PII_TRACE_LABELS = ['account_number', 'private_address', 'private_date', 'private_email', 'private_person',
-                    'private_phone', 'private_url', 'secret']
+                    'other_pii', 'private_phone', 'private_url', 'secret']
 SPY_LABELS = ['address', 'email', 'id_num', 'name', 'phone_num', 'url', 'username']
 
 
