@@ -10,7 +10,7 @@ We built OpamiBench to test Opami Protect, our own privacy model. Opami Protect 
 
 ## The results
 
-OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. Each tool read the same documents. We ran them in November and December 2026.
+OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. Each tool read the same documents. We ran them in November and December 2026. This is our own run: no outside maintainer has published an entry yet.
 
 | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---:|---:|---:|---:|
@@ -31,7 +31,7 @@ OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labell
 
 Fully hidden and any overlap cover all 1,558 documents. Character precision and false positives cover 1,430: the 128 documents of `ai4p128` label only some of their private details, so a masked character outside the labels may still be private, and we leave that set out of both.
 
-Three cloud services returned no result for some documents, mostly in languages they do not support. We compare each one with Opami Protect on the documents it did return:
+Three cloud services returned no result for some documents, mostly in languages they do not support. We compare each one with Opami Protect on the documents it did return. These are also figures from our own run, and no outside maintainer has published an entry yet.
 
 | Documents | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---|---:|---:|---:|---:|
@@ -46,7 +46,7 @@ Opami Protect masks more text by mistake than the most cautious tools: 45.6 fals
 
 ### OpamiBench EN
 
-The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es_fr_pt_96`, `ai4p128` and `clean16`; the court judgments are left out). Every tool returned all 119.
+The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es_fr_pt_96`, `ai4p128` and `clean16`; the court judgments are left out). Every tool returned all 119. This is our own run, and no outside maintainer has published an entry yet.
 
 | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---:|---:|---:|---:|
@@ -72,7 +72,7 @@ Precision and false positives here cover the 87 documents outside `ai4p128`.
 
 ### Protegrity-PII and its 7 languages
 
-Protegrity-PII reads 7 languages (English, Spanish, Portuguese, German, French, Italian, Dutch). On the 790 documents in those languages, and on the 542 of them outside the court sets:
+Protegrity-PII reads 7 languages (English, Spanish, Portuguese, German, French, Italian, Dutch). On the 790 documents in those languages, and on the 542 of them outside the court sets (our own run, as above):
 
 | Documents | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---|---:|---:|---:|---:|
@@ -255,7 +255,7 @@ python -m opamibench score --public redact --data "$DATA" predictions/public/red
 python -m opamibench score --public tonic-privacybench --data "$DATA" predictions/public/tonic-privacybench/*.jsonl
 ```
 
-This gives the figures in [`results/public-sets.json`](results/public-sets.json). Every figure there for these sets has its raw output (no tool on the four sets is figures-only, so each can be rescored) in [`predictions/public/`](predictions/public/README.md).
+This gives the figures in [`results/public-sets.json`](results/public-sets.json). The Opami Protect figures there come from our own run, and no outside maintainer has published an entry on these sets yet. Every figure there for these sets has its raw output (no tool on the four sets is figures-only, so each can be rescored) in [`predictions/public/`](predictions/public/README.md).
 
 ### Run a tool again
 
