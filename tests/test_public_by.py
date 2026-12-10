@@ -156,7 +156,7 @@ class Cli(unittest.TestCase):
         self.assertEqual(extra[:len(plain)], plain)
         self.assertEqual([r['group'] for r in extra[len(plain):]], ['lang', 'lang', 'type', 'type', 'type'])
         self.assertTrue(out2.startswith(out1))
-        self.assertNotIn('group', json.dumps(plain))
+        self.assertTrue(all('group' not in r for r in plain))
 
 
 if __name__ == '__main__':
