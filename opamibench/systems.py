@@ -298,7 +298,17 @@ def _post(url, body, headers, opener=None, *, service=None, key_name=None):
         if code == 429:
             raise SystemExit(f'{service} rate limit hit (HTTP 429). Lines already written are kept; '
                              f'run the same command again to resume.') from None
+        if code == 413:
+            raise Unsupported('too long for the API') from None
+        if code >= 500:
+            raise SystemExit(f'{service} returned HTTP {code}. Lines already written are kept; '
+                             f'run the same command again to resume.') from None
         raise
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        reason = getattr(e, 'reason', e)
+        reason = ' '.join(str(reason).split()) or type(reason).__name__
+        raise SystemExit(f'{service or "the API"} could not be reached ({reason}). '
+                         f'Lines already written are kept; run the same command again to resume.') from None
 
 
 def _dlp_status(code):
