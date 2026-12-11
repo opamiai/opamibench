@@ -217,12 +217,30 @@ class ForbiddenTerms(unittest.TestCase):
         self.assertIn("no matches", p.stderr)
 
     def test_trailer_older_commit(self):
+        self.git("update-ref", "refs/remotes/origin/main", self.head())
         sha = self.trailer_commit("old\n\nSigned-off-by: Ferdinand Madeup <pangolin@example.com>")
         self.write("b.txt", "x\n")
         self.commit("newer clean commit")
         p = self.run_check()
         self.assertEqual(p.returncode, 1)
         self.assertIn(f"commit {sha}: trailer Signed-off-by", p.stdout)
+
+    def test_trailer_already_on_origin_main(self):
+        self.trailer_commit("old\n\nSigned-off-by: Ferdinand Madeup <pangolin@example.com>")
+        self.git("update-ref", "refs/remotes/origin/main", self.head())
+        self.write("b.txt", "x\n")
+        self.commit("newer clean commit")
+        p = self.run_check()
+        self.assertEqual(p.returncode, 0)
+        self.assertNotIn("trailer", p.stdout)
+
+    def test_trailer_no_origin_main_reads_all_of_head(self):
+        sha = self.trailer_commit("old\n\nSigned-off-by: Ferdinand Madeup <pangolin@example.com>")
+        self.write("b.txt", "x\n")
+        self.commit("newer clean commit")
+        p = self.run_check()
+        self.assertEqual(p.returncode, 1)
+        self.assertIn(f"commit {sha}: trailer Signed-off-by\n", p.stdout)
 
     def test_trailer_other_branch_ignored(self):
         self.git("checkout", "-q", "-b", "other")
