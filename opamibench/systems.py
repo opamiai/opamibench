@@ -556,8 +556,13 @@ def _need(name, system, hint=''):
     return value
 
 
+# Sent on every API request. Some API hosts refuse Python's default User-Agent (for example HTTP 403).
+USER_AGENT = 'opamibench/1.0.0 (+https://github.com/opamiai/opamibench)'
+
+
 def _post(url, body, headers, opener=None, *, service=None, key_name=None):
-    req = urllib.request.Request(url, json.dumps(body).encode(), {'Content-Type': 'application/json', **headers})
+    req = urllib.request.Request(url, json.dumps(body).encode(),
+                                 {'Content-Type': 'application/json', 'User-Agent': USER_AGENT, **headers})
     try:
         with (opener.open(req, timeout=90) if opener else urllib.request.urlopen(req, timeout=90)) as r:
             return json.loads(r.read())

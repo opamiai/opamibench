@@ -143,6 +143,19 @@ class OpamiRedirect(unittest.TestCase):
             self.assertEqual(systems.opami({})('abcdef', 'en'), [[0, 3]])
         self.assertEqual(seen, [('/v1/detect', f'Bearer {KEY}')])
 
+    def test_named_user_agent(self):
+        agents = []
+
+        def handle(h):
+            agents.append(h.headers.get('User-Agent'))
+            reply(h, 200, b'{"detections": []}', [('Content-Type', 'application/json')])
+        source, _seen = serve(self, handle)
+        with mock.patch.dict(os.environ, {'OPAMI_API_URL': source, 'OPAMI_API_KEY': KEY}, clear=True):
+            self.assertEqual(systems.opami({})('abc', 'en'), [])
+        self.assertEqual(agents, [systems.USER_AGENT])
+        self.assertTrue(systems.USER_AGENT.startswith('opamibench/'))
+        self.assertNotIn('Python-urllib', systems.USER_AGENT)
+
 
 AZ_CFG = {'api_version': 'v1', 'max_chars': 100, 'language_map': {}, 'languages': ['en'], 'model_version': 'm'}
 AZ_RESULT = {'results': {'documents': [{'id': '1', 'entities': [{'offset': 0, 'length': 3}]}]}}
