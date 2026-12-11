@@ -148,6 +148,8 @@ The settings for each system are in [`opamibench/systems.json`](opamibench/syste
 
 `pplx` runs Python code that ships with the model (`trust_remote_code=True` in transformers). The adapter does this only for the revision in `opamibench/systems.json`, and it stops with a message if that revision or the repo is changed. No other system runs code from a model repo.
 
+The `gliner`, `gliner2` and `onnx` extras pin transformers 4.57.6, which is affected by CVE-2026-4372 (a crafted `config.json`, transformers below 5.3.0, needs the optional `kernels` package). It is safe here because `kernels` is not installed and every model is pinned to a full commit whose config files were checked and contain neither `_attn_implementation_internal` nor `auto_map`; do not install `kernels` alongside these extras or switch to other revisions.
+
 ### Your own tool
 
 Write a function that takes the text and its language code and returns code-point spans:
