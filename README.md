@@ -10,7 +10,7 @@ We built OpamiBench to test Opami Protect, our own privacy model. Opami Protect 
 
 ## The results
 
-OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. Each tool read the same documents. We ran them in November and December 2026. This is our own run: no outside maintainer has published an entry yet.
+OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. The 14 systems in the first table read all 1,558 documents. We ran them in November and December 2026. This is our own run: no outside maintainer has published an entry yet.
 
 | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---:|---:|---:|---:|
@@ -144,7 +144,7 @@ python -m opamibench run presidio -o runs/presidio.jsonl
 python -m opamibench score runs/presidio.jsonl predictions/presidio.jsonl
 ```
 
-The settings for each system are in [`opamibench/systems.json`](opamibench/systems.json): the exact model revision, the labels we asked for, the threshold and the request options. We used each tool as its makers ship it, with every label it offers and no tuning on this data. The open models read the text in pieces of up to 600 characters, cut at a line break or a space, as in the PII Arena runner. Expect small differences on another machine or with other library versions. The versions we used are in [`requirements-run.txt`](requirements-run.txt). Two things are not in this repository. AWS Bedrock Guardrails needs a guardrail set up in your account, so we ship only its outputs. The settings we used are in [`systems/aws-bedrock-guardrails.md`](systems/aws-bedrock-guardrails.md). NVIDIA GLiNER-PII has not been run on OpamiBench yet.
+The settings for each system are in [`opamibench/systems.json`](opamibench/systems.json): the exact model revision, the labels we asked for, the threshold and the request options. We used each tool as its makers ship it, with every label it offers and no tuning on this data. The open models read the text in pieces of up to 600 characters, cut at a line break or a space, as in the PII Arena runner. Expect small differences on another machine or with other library versions. The versions we used are in [`requirements-run.txt`](requirements-run.txt). The adapter for AWS Bedrock Guardrails is not in this repository, because it needs a guardrail set up in your account. Its outputs are shipped. The settings we used are in [`systems/aws-bedrock-guardrails.md`](systems/aws-bedrock-guardrails.md). NVIDIA GLiNER-PII has not been run on OpamiBench yet.
 
 `pplx` runs Python code that ships with the model (`trust_remote_code=True` in transformers). The adapter does this only for the revision in `opamibench/systems.json`, and it stops with a message if that revision or the repo is changed. No other system runs code from a model repo.
 
