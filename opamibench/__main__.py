@@ -7,7 +7,7 @@
 legal128 and echr_judgments_120 ship without their texts; fetch-court rebuilds them from HUDOC
 into data/hudoc/. Scoring works without them; run needs them.
 
-The four public test sets, from your own download (one subfolder per maker in DIR):
+The public test sets, from your own download (one subfolder per maker in DIR):
 
   python -m opamibench run <system> --public <set-id> --data DIR -o runs/<system>-<set-id>.jsonl
   python -m opamibench score --public <set-id> --data DIR runs/*.jsonl [--json results.json] [--by lang,type]
@@ -265,7 +265,8 @@ def add_public(parser):
     parser.add_argument('--public', choices=sorted(public.PUBLIC_SETS),
                         help='use this public test set from your own download (needs --data)')
     parser.add_argument('--data', metavar='DIR',
-                        help='folder holding the downloads, one subfolder per maker: pii-arena, redact, tonic-privacybench')
+                        help='folder holding the downloads, one subfolder per maker: '
+                        + ', '.join(dict.fromkeys(s['folder'] for s in public.PUBLIC_SETS.values())))
 
 
 def by_list(text):

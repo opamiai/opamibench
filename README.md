@@ -320,6 +320,7 @@ Install the tool as in "Run a tool again" above. `--limit 50` runs a quick test 
 
 - **PII Arena** (`pii-arena-en`, `pii-arena-multi`): PII Arena's own span normalisation first, then every character of a labelled span must be masked. Precision counts characters. The score is also given per part.
 - **REDACT** (`redact`): a labelled span is hidden when it lies inside one merged mask span. Precision counts mask spans, not characters.
+- **PII-Trace, SPY and PIIBench** (`pii-trace`, `spy`, `piibench`): the REDACT rule. A labelled span is hidden when it lies inside one merged mask span. Precision counts mask spans, not characters. `piibench` uses only the `nvidia_nemotron` and `gretel_finance` parts.
 - **Tonic PrivacyBench** (`tonic-privacybench`): a labelled span is hidden when every letter and digit inside it is masked; spaces and punctuation do not count. There is no precision.
 
 Types do not count, and a skipped document is left out and counted, as for our own sets.
