@@ -212,6 +212,7 @@ def cmd_run_public(args, out, done):
         if key not in built:
             built[key] = load_system(args.system, part)
         return built[key]
+    skipped = 0
     with out.open('a', encoding='utf-8') as f:
         for i, d in enumerate(docs, 1):
             if (d['set'], d['id']) in done:
@@ -220,10 +221,11 @@ def cmd_run_public(args, out, done):
                 row = {'set': d['set'], 'id': d['id'], 'spans': checked_spans(predictor(d)(d['text'], d['lang']), d, args.system)}
             except Unsupported as e:
                 row = {'set': d['set'], 'id': d['id'], 'skipped': str(e) or 'unsupported'}
+                skipped += 1
             f.write(json.dumps(row) + '\n'); f.flush()
             if i % 50 == 0:
                 print(f'{i}/{len(docs)}', file=sys.stderr)
-    print(f'wrote {out}', file=sys.stderr)
+    print(f'wrote {out}' + (f' ({skipped} skipped)' if skipped else ''), file=sys.stderr)
 
 
 def cmd_run(args):
@@ -243,6 +245,7 @@ def cmd_run(args):
         return cmd_run_public(args, out, done)
     from .systems import load_system
     predict = load_system(args.system)
+    skipped = 0
     with out.open('a', encoding='utf-8') as f:
         for i, d in enumerate(docs, 1):
             if (d['set'], d['id']) in done:
@@ -251,10 +254,11 @@ def cmd_run(args):
                 row = {'set': d['set'], 'id': d['id'], 'spans': checked_spans(predict(d['text'], d['lang']), d, args.system)}
             except Unsupported as e:
                 row = {'set': d['set'], 'id': d['id'], 'skipped': str(e) or 'unsupported'}
+                skipped += 1
             f.write(json.dumps(row) + '\n'); f.flush()
             if i % 50 == 0:
                 print(f'{i}/{len(docs)}', file=sys.stderr)
-    print(f'wrote {out}', file=sys.stderr)
+    print(f'wrote {out}' + (f' ({skipped} skipped)' if skipped else ''), file=sys.stderr)
 
 
 def cmd_fetch_court(args):

@@ -1,4 +1,5 @@
-"""Adapters stop with one line on a missing variable or an HTTP 401, 403 or 429. Standard library only; 127.0.0.1 only."""
+"""Adapters stop with one line on a missing variable, an HTTP 401, 403, 429 or 5xx, or a network error.
+HTTP 413 becomes a skipped row. Standard library only; 127.0.0.1 only."""
 import contextlib
 import io
 import json
@@ -14,7 +15,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from opamibench import __main__ as cli
-from opamibench import systems
+from opamibench import Unsupported, systems
 
 KEY = 'sekret-key-123'
 AZURE_OK = {'results': {'documents': [{'id': '1', 'entities': []}]}}
@@ -147,20 +148,73 @@ class HttpErrors(unittest.TestCase):
     def test_other_codes_pass_through(self):
         for kind in ('opami', 'azure'):
             with self.subTest(kind=kind):
-                _var, go = self.call(kind, 500)
-                with self.assertRaises(urllib.error.HTTPError) as cm:
+                for status in (400, 404):
+                    _var, go = self.call(kind, status)
+                    with self.assertRaises(urllib.error.HTTPError) as cm:
+                        go()
+                    self.assertEqual(cm.exception.code, status)
+
+    def test_413_is_unsupported(self):
+        for kind in ('opami', 'azure'):
+            with self.subTest(kind=kind):
+                _var, go = self.call(kind, 413)
+                with self.assertRaises(Unsupported) as cm:
                     go()
-                self.assertEqual(cm.exception.code, 500)
+                self.assertEqual(str(cm.exception), 'too long for the API')
+
+    def test_server_errors_stop(self):
+        for kind in ('opami', 'azure'):
+            for status in (500, 503):
+                with self.subTest(kind=kind, status=status):
+                    _var, go = self.call(kind, status)
+                    with self.assertRaises(SystemExit) as cm:
+                        go()
+                    msg = str(cm.exception)
+                    self.assertNotIn('\n', msg)
+                    self.assertIn(f'HTTP {status}', msg)
+                    self.assertIn('Opami Protect API' if kind == 'opami' else 'Azure AI Language', msg)
+                    self.assertIn('kept', msg)
+                    self.assertIn('run the same command again', msg)
+                    self.assertNotIn(KEY, msg)
+                    self.assertNotIn('hello', msg)
+
+
+class NetworkErrors(unittest.TestCase):
+    def post(self, exc, service):
+        opener = mock.Mock()
+        opener.open.side_effect = exc
+        with self.assertRaises(SystemExit) as cm:
+            systems._post('https://x.example', {'text': 'hello'}, {'K': KEY}, opener=opener, service=service)
+        return str(cm.exception)
+
+    def test_could_not_be_reached(self):
+        for exc in (TimeoutError(), urllib.error.URLError(ConnectionRefusedError(61, 'refused')),
+                    ConnectionResetError(54, 'reset\nby peer')):
+            with self.subTest(exc=exc):
+                msg = self.post(exc, 'Azure AI Language')
+                self.assertNotIn('\n', msg)
+                self.assertIn('Azure AI Language could not be reached', msg)
+                self.assertIn('kept', msg)
+                self.assertIn('run the same command again', msg)
+                self.assertNotIn(KEY, msg)
+                self.assertNotIn('hello', msg)
+
+    def test_default_service_name(self):
+        self.assertTrue(self.post(TimeoutError(), None).startswith('the API could not be reached'))
 
 
 DOCS = {('s', str(i)): {'set': 's', 'id': str(i), 'text': f'text {i}', 'lang': 'en'} for i in (1, 2, 3)}
 
 
 class RunEndToEnd(unittest.TestCase):
+    system = 'opami-protect'
+
     def run_cmd(self, path, url):
-        args = SimpleNamespace(system='opami-protect', sets=None, limit=None, output=str(path))
-        env = {'OPAMI_API_URL': url, 'OPAMI_API_KEY': KEY}
+        args = SimpleNamespace(system=self.system, sets=None, limit=None, output=str(path))
+        env = ({'OPAMI_API_URL': url, 'OPAMI_API_KEY': KEY} if self.system == 'opami-protect'
+               else {'AZURE_LANGUAGE_ENDPOINT': url, 'AZURE_LANGUAGE_KEY': KEY})
         err = io.StringIO()
+        self.err = err
         with mock.patch('opamibench.__main__.load_data', return_value=DOCS), \
                 mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stderr(err):
             try:
@@ -183,6 +237,65 @@ class RunEndToEnd(unittest.TestCase):
             lines = [json.loads(x) for x in path.read_text().splitlines()]
             self.assertEqual([r['id'] for r in lines], ['1', '2', '3'])
             self.assertEqual([b['text'] for b in srv2.bodies], ['text 2', 'text 3'])
+
+    def test_413_skipped_and_done(self):
+        for system, ok in (('opami-protect', OPAMI_OK), ('azure-ai-language', AZURE_OK)):
+            with self.subTest(system=system), tempfile.TemporaryDirectory() as tmp:
+                self.system = system
+                path = Path(tmp) / 'out.jsonl'
+                srv = Server([200, 413, 200], ok)
+                self.addCleanup(srv.close)
+                self.assertIsNone(self.run_cmd(path, srv.url))
+                lines = [json.loads(x) for x in path.read_text().splitlines()]
+                self.assertEqual(len(lines), 3)
+                self.assertEqual(lines[1]['skipped'], 'too long for the API')
+                self.assertTrue(self.err.getvalue().rstrip().endswith('(1 skipped)'))
+                n = len(srv.bodies)
+                self.assertIsNone(self.run_cmd(path, srv.url))
+                self.assertEqual(len(srv.bodies), n)
+                self.assertTrue(self.err.getvalue().strip().endswith(str(path)))
+
+    def test_resume_after_server_error_and_network_error(self):
+        cases = [('503', None), ('timeout', TimeoutError()),
+                 ('conn', ConnectionResetError(54, 'reset'))]
+        for name, exc in cases:
+            for system, ok in (('opami-protect', OPAMI_OK), ('azure-ai-language', AZURE_OK)):
+                with self.subTest(case=name, system=system), tempfile.TemporaryDirectory() as tmp:
+                    self.system = system
+                    path = Path(tmp) / 'out.jsonl'
+                    srv = Server([200, 503] if exc is None else [200], ok)
+                    self.addCleanup(srv.close)
+                    if exc is None:
+                        msg = self.run_cmd(path, srv.url)
+                    else:
+                        real = systems._post
+                        calls = []
+
+                        def flaky(*a, **k):
+                            calls.append(1)
+                            if len(calls) == 2:
+                                raise_exc = exc
+                                return systems_stop(raise_exc, a, k)
+                            return real(*a, **k)
+                        with mock.patch('opamibench.systems._post', flaky):
+                            msg = self.run_cmd(path, srv.url)
+                    self.assertNotIn('\n', msg)
+                    self.assertEqual(len(path.read_text().splitlines()), 1)
+                    srv2 = Server([200], ok)
+                    self.addCleanup(srv2.close)
+                    self.assertIsNone(self.run_cmd(path, srv2.url))
+                    self.assertEqual([json.loads(x)['id'] for x in path.read_text().splitlines()], ['1', '2', '3'])
+                    self.assertEqual(len(srv2.bodies), 2)
+
+
+def systems_stop(exc, a, k):
+    opener = mock.Mock()
+    opener.open.side_effect = exc
+    k = {**k, 'opener': opener}
+    return systems_real_post(*a, **k)
+
+
+systems_real_post = systems._post
 
 
 if __name__ == '__main__':
