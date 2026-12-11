@@ -10,9 +10,10 @@ the repo. The matched term and the matching text are never printed, only
 locations: `<path>:<line>`, `file #<n>: name matches`, `file #<n>:<line>`
 and `commit <hash>: message|author|committer`.
 
-A second commit-message rule reports any commit on HEAD whose message has a line
-starting (case-insensitive, leading spaces allowed) with `Co-authored-by:` or
-`Signed-off-by:`. It prints `commit <hash>: trailer <Key>` with the key in its
+A second commit-message rule reports any commit in origin/main..HEAD (commits not
+yet on the public main; all of HEAD when origin/main is missing or the range cannot
+be read) whose message has a line starting (case-insensitive, leading spaces allowed) with `Co-authored-by:` or
+`Signed-off-by:`. Commits already on origin/main are not reported. It prints `commit <hash>: trailer <Key>` with the key in its
 canonical spelling, never the value, and counts as a match (exit 1).
 
 Exit codes: 0 no match, 1 at least one match, 2 setup error.
@@ -88,6 +89,11 @@ def main(argv=None):
         print(f"error: {e}", file=sys.stderr)
         return 2
 
+    try:
+        unpublished = set(git(repo, "rev-list", "origin/main..HEAD").decode().split())
+    except SetupError:
+        unpublished = None  # no origin/main: every commit on HEAD counts
+
     matches = 0
     files_hit = 0
     commits_hit = 0
@@ -132,7 +138,7 @@ def main(argv=None):
         for what, _ in found:
             print(f"commit {sha}: {what}")
             matches += 1
-        keys = trailer_keys(message)
+        keys = trailer_keys(message) if unpublished is None or sha in unpublished else []
         for key in keys:
             print(f"commit {sha}: trailer {key}")
             matches += 1

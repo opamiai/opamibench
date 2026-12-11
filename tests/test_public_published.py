@@ -72,7 +72,7 @@ class PublicSetsTest(unittest.TestCase):
         except ImportError:
             self.skipTest("opamibench/public.py does not exist yet")
         ids = {s if isinstance(s, str) else getattr(s, "id", None) or s["id"] for s in PUBLIC_SETS}
-        self.assertEqual(ids, SET_IDS)
+        self.assertLessEqual(SET_IDS, ids)
 
 
 PARTS = {

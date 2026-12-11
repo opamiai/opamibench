@@ -10,7 +10,7 @@ We built OpamiBench to test Opami Protect, our own privacy model. Opami Protect 
 
 ## The results
 
-OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. Each tool read the same documents. We ran them in November and December 2026.
+OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labelled private details. The 17 systems in the first table read all 1,558 documents. We ran them in November and December 2026. This is our own run: no outside maintainer has published an entry yet.
 
 | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---:|---:|---:|---:|
@@ -34,7 +34,7 @@ OpamiBench Multi: 1,558 documents in 9 sets and 39 languages, with 36,595 labell
 
 Fully hidden and any overlap cover all 1,558 documents. Character precision and false positives cover 1,430: the 128 documents of `ai4p128` label only some of their private details, so a masked character outside the labels may still be private, and we leave that set out of both.
 
-Three cloud services returned no result for some documents, mostly in languages they do not support. We compare each one with Opami Protect on the documents it did return:
+Three cloud services returned no result for some documents, mostly in languages they do not support. We compare each one with Opami Protect on the documents it did return. These are also figures from our own run, and no outside maintainer has published an entry yet.
 
 | Documents | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---|---:|---:|---:|---:|
@@ -49,7 +49,7 @@ Opami Protect masks more text by mistake than the most cautious tools: 45.6 fals
 
 ### OpamiBench EN
 
-The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es_fr_pt_96`, `ai4p128` and `clean16`; the court judgments are left out). Every tool returned all 119.
+The 119 English documents of the general sets (`gen_en_es_fr_pt_230`, `gen_en_es_fr_pt_96`, `ai4p128` and `clean16`; the court judgments are left out). Every tool returned all 119. This is our own run, and no outside maintainer has published an entry yet.
 
 | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---:|---:|---:|---:|
@@ -88,7 +88,7 @@ The figures on the public test sets for all three are in [`results/public-sets.j
 
 ### Protegrity-PII and its 7 languages
 
-Protegrity-PII reads 7 languages (English, Spanish, Portuguese, German, French, Italian, Dutch). On the 790 documents in those languages, and on the 542 of them outside the court sets:
+Protegrity-PII reads 7 languages (English, Spanish, Portuguese, German, French, Italian, Dutch). On the 790 documents in those languages, and on the 542 of them outside the court sets (our own run, as above):
 
 | Documents | System | Fully hidden | Any overlap | Character precision | False-positive characters per 1,000 |
 |---|---|---:|---:|---:|---:|
@@ -161,9 +161,11 @@ python -m opamibench run presidio -o runs/presidio.jsonl
 python -m opamibench score runs/presidio.jsonl predictions/presidio.jsonl
 ```
 
-The settings for each system are in [`opamibench/systems.json`](opamibench/systems.json): the exact model revision, the labels we asked for, the threshold and the request options. We used each tool as its makers ship it, with every label it offers and no tuning on this data. The open models read the text in pieces of up to 600 characters, cut at a line break or a space, as in the PII Arena runner. PIIX-560m (`piix-560m`, `piix-560m-r8`) and bards.ai EU PII v3 (`bardsai-v3`) are an exception to "as its makers ship it": they ran through our own decoder, not the makers' code. PIIX-560m ran without Tracer's regex layer and without its type filter, and bards.ai v3 without the `pii_detector.py` in its repository. They kept every label, with no tuning, and read the whole document in overlapping windows of 512 tokens (128 shared), not in 600-character pieces. Their adapters check the SHA-256 of the weights before loading them. Expect small differences on another machine or with other library versions. The versions we used are in [`requirements-run.txt`](requirements-run.txt). Two things are not in this repository. AWS Bedrock Guardrails needs a guardrail set up in your account, so we ship only its outputs. The settings we used are in [`systems/aws-bedrock-guardrails.md`](systems/aws-bedrock-guardrails.md). NVIDIA GLiNER-PII has not been run on OpamiBench yet.
+The settings for each system are in [`opamibench/systems.json`](opamibench/systems.json): the exact model revision, the labels we asked for, the threshold and the request options. We used each tool as its makers ship it, with every label it offers and no tuning on this data. The open models read the text in pieces of up to 600 characters, cut at a line break or a space, as in the PII Arena runner. PIIX-560m (`piix-560m`, `piix-560m-r8`) and bards.ai EU PII v3 (`bardsai-v3`) are an exception to "as its makers ship it": they ran through our own decoder, not the makers' code. PIIX-560m ran without Tracer's regex layer and without its type filter, and bards.ai v3 without the `pii_detector.py` in its repository. They kept every label, with no tuning, and read the whole document in overlapping windows of 512 tokens (128 shared), not in 600-character pieces. Their adapters check the SHA-256 of the weights before loading them. Expect small differences on another machine or with other library versions. The versions we used are in [`requirements-run.txt`](requirements-run.txt). The adapter for AWS Bedrock Guardrails is not in this repository, because it needs a guardrail set up in your account. Its outputs are shipped. The settings we used are in [`systems/aws-bedrock-guardrails.md`](systems/aws-bedrock-guardrails.md). NVIDIA GLiNER-PII has not been run on OpamiBench yet.
 
 `pplx` runs Python code that ships with the model (`trust_remote_code=True` in transformers). The adapter does this only for the revision in `opamibench/systems.json`, and it stops with a message if that revision or the repo is changed. No other system runs code from a model repo.
+
+The `gliner`, `gliner2` and `onnx` extras pin transformers 4.57.6, which is affected by CVE-2026-4372 (a crafted `config.json`, transformers below 5.3.0, needs the optional `kernels` package). It is safe here because `kernels` is not installed and every model is pinned to a full commit whose config files were checked and contain neither `_attn_implementation_internal` nor `auto_map`; do not install `kernels` alongside these extras or switch to other revisions.
 
 ### Your own tool
 
@@ -202,6 +204,9 @@ DATA=$PWD/downloads                      # the folder you will pass as --data
 | `pii-arena-multi` | the same repository and commit | the `redact-multi` part comes from REDACT, which needs an access request to its maker on Hugging Face ([`guneeshv/REDACT-PII-Benchmark`](https://huggingface.co/datasets/guneeshv/REDACT-PII-Benchmark), revision `1d7fef6`) | 4,000 | `pii-arena` |
 | `redact` | [REDACT PII Benchmark](https://huggingface.co/datasets/guneeshv/REDACT-PII-Benchmark) (`guneeshv/REDACT-PII-Benchmark`), Hugging Face, revision `1d7fef6` | needs an access request to its maker on Hugging Face | 1,000 | `redact` |
 | `tonic-privacybench` | [Tonic PrivacyBench v2.5](https://huggingface.co/datasets/TonicAI/Privacy-Bench) by Tonic.ai (`TonicAI/Privacy-Bench`), Hugging Face, revision `a79d9e80c5ee68f5dd79da8452e5eb1e1ba97a1e` | open, no access request | 5,854 | `tonic-privacybench` |
+| `pii-trace` | [PII-TRACE](https://huggingface.co/datasets/perplexity-ai/PII-TRACE) by Perplexity AI (`perplexity-ai/PII-TRACE`), Hugging Face, revision `1c3eb67bbd43e8571b4433a9d3d76271f9970eb9` | open, no access request | 2,250 | `pii-trace` |
+| `spy` | [SPY](https://huggingface.co/datasets/mks-logic/SPY) by Savkin, Ionov and Konovalov (`mks-logic/SPY`), Hugging Face, revision `093be5a0235c9e15bc1c364f10ac48b9563de34c` | open, generated on your machine with SPY's own script | 8,688 | `spy` |
+| `piibench` | [PIIBench](https://huggingface.co/datasets/Pritesh-2711/pii-bench) by Pritesh Jha (`Pritesh-2711/pii-bench`, arXiv 2604.15776), Hugging Face, revision `713f76a486e83c498ab173076abc9cca63918ae3` | open, no access request | 13,874 | `piibench` |
 
 The two PII Arena sets use the same `pii-arena/` folder. `pii-arena-en` is seven parts and `pii-arena-multi` is four.
 
@@ -224,6 +229,41 @@ huggingface-cli download TonicAI/Privacy-Bench --repo-type dataset --revision a7
 ```
 
 The loader reads the 12 `tonic-privacybench/human_annotations/*.jsonl` files, one document per line, and warns if a file's sha256 differs from the one we used.
+
+### Download PII-TRACE
+
+No access request is needed. The set is 500 conversations in one parquet file, which the standard library cannot read, so one conversion step is needed (it needs `pyarrow`). A document is one user message: the set scores exact spans per message, and its offsets are relative to that message. 500 conversations give 2,250 documents.
+
+```bash
+huggingface-cli download perplexity-ai/PII-TRACE data/train.parquet --repo-type dataset --revision 1c3eb67bbd43e8571b4433a9d3d76271f9970eb9 --local-dir "$DATA/pii-trace-download"
+sha256sum "$DATA/pii-trace-download/data/train.parquet"   # 1f37039ca2a9c7a93d7b755e1603d5192424c61e61fcbf2ce9405f26705fd670
+python -m opamibench.prepare_sets pii-trace "$DATA/pii-trace-download/data/train.parquet" "$DATA/pii-trace"
+```
+
+The loader reads `pii-trace/data/train.jsonl` and warns if its sha256 differs from the one we used.
+
+### Download PIIBench
+
+No access request is needed. Download the released test split, one file of 100,002 lines (139 MB), at the pinned revision into the `piibench` folder:
+
+```bash
+huggingface-cli download Pritesh-2711/pii-bench data/test.jsonl --repo-type dataset --revision 713f76a486e83c498ab173076abc9cca63918ae3 --local-dir "$DATA/piibench"
+sha256sum "$DATA/piibench/data/test.jsonl"   # 5530244cd2322331dc968494094bf36c0785e75afa5c1ba59ec62a948bc9ed2c
+```
+
+PIIBench merges ten public datasets and marks each line with its source. The loader uses two of them, `nvidia_nemotron` (10,000 documents) and `gretel_finance` (3,874 documents), 13,874 documents with 107,490 gold spans. The other parts are never loaded, so no score, pooled figure or per-part row includes them. `ai4privacy_400k` (22,569 documents) and `ai4privacy_300k` (12,301 documents) are left out because Opami Protect (protect-v1) was trained on ai4privacy data and those documents overlap its training set. `isotonic_pii_200k` is left out because it is a probable mirror of ai4privacy `pii-masking-200k` and overlaps the training data. `conll2003`, `few_nerd`, `multinerd`, `wikiann` and `finer_139` are left out because they carry general NER labels and are not a PII test. The file has token labels, so the loader turns them into code-point offsets by finding each token in the text. The loader warns if the file's sha256 differs from the one we used.
+
+### Generate SPY
+
+SPY ships text with placeholders and fills them with fake names, emails and numbers when it loads. The result depends on the generator version, so the pinned settings are: revision `093be5a0235c9e15bc1c364f10ac48b9563de34c`, seed `42`, Faker `40.69.0`. You need Git and Python with `faker==40.69.0`, `pandas`, `tqdm` and `datasets`. `prepare_sets` runs SPY's own `SPY.py` functions unchanged; the only addition is that it also seeds Python's `random` module, which `SPY.py` uses to shuffle and never seeds.
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/datasets/mks-logic/SPY "$DATA/spy-code"
+git -C "$DATA/spy-code" checkout 093be5a0235c9e15bc1c364f10ac48b9563de34c
+python -m opamibench.prepare_sets spy "$DATA/spy-code" 42 "$DATA/spy"
+```
+
+This writes `spy/legal_questions.jsonl` (4,197 documents) and `spy/medical_consultations.jsonl` (4,491). The loader turns SPY's tokens into text and code-point offsets and warns if a file's sha256 differs from the one we used; the warning names the commit, seed and Faker version to check.
 
 ### Build the PII Arena files
 
@@ -272,7 +312,9 @@ python -m opamibench score --public redact --data "$DATA" predictions/public/red
 python -m opamibench score --public tonic-privacybench --data "$DATA" predictions/public/tonic-privacybench/*.jsonl
 ```
 
-This gives the figures in [`results/public-sets.json`](results/public-sets.json). Every figure there for these sets has its raw output (no tool on the four sets is figures-only, so each can be rescored) in [`predictions/public/`](predictions/public/README.md).
+This gives the figures in [`results/public-sets.json`](results/public-sets.json). The Opami Protect figures there come from our own run, and no outside maintainer has published an entry on these sets yet. Every figure there for these sets has its raw output (no tool on the four sets is figures-only, so each can be rescored) in [`predictions/public/`](predictions/public/README.md).
+
+Add `--by lang,type` (or either one) to `score --public` to get extra rows per language and per gold type: gold spans, fully hidden, missed (gold spans minus fully hidden), any overlap and the shares, with precision on language rows only. Type rows use the set's own labels (with `lang` when the set has several languages) and are left out, with one line on stderr, when a set's gold has no type; [`results/id-types.json`](results/id-types.json) maps the identifier labels of each set to shared ID-type names.
 
 ### Run a tool again
 
@@ -297,6 +339,7 @@ Install the tool as in "Run a tool again" above. `--limit 50` runs a quick test 
 
 - **PII Arena** (`pii-arena-en`, `pii-arena-multi`): PII Arena's own span normalisation first, then every character of a labelled span must be masked. Precision counts characters. The score is also given per part.
 - **REDACT** (`redact`): a labelled span is hidden when it lies inside one merged mask span. Precision counts mask spans, not characters.
+- **PII-Trace, SPY and PIIBench** (`pii-trace`, `spy`, `piibench`): the REDACT rule. A labelled span is hidden when it lies inside one merged mask span. Precision counts mask spans, not characters. `piibench` uses only the `nvidia_nemotron` and `gretel_finance` parts.
 - **Tonic PrivacyBench** (`tonic-privacybench`): a labelled span is hidden when every letter and digit inside it is masked; spaces and punctuation do not count. There is no precision.
 
 Types do not count, and a skipped document is left out and counted, as for our own sets.

@@ -169,14 +169,13 @@ def check_predictions(path, preds, docs, what='OpamiBench document'):
 def score(preds, docs):
     """Returns rows per set and language group (all / en / other), plus pooled rows.
 
+    Every set in docs is scored; a set with no predictions is a "partial" row with n_docs 0.
     A set or group is "complete" only when every document has a prediction.
     Pooled rows sum counts over the sets; they are "partial" when any set is.
     """
     unknown = set(preds) - set(docs)
     if unknown:
         raise ValueError(f'{len(unknown)} predictions match no document, e.g. {sorted(unknown)[0]}')
-    present = {s for s, _ in preds}  # score only the sets this file covers
-    docs = {k: d for k, d in docs.items() if k[0] in present}
     counts, expected, skipped = defaultdict(Counter), Counter(), Counter()
     for key, doc in docs.items():
         groups = ('all', 'en' if doc['lang'] == 'en' else 'other')
