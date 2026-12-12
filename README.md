@@ -316,7 +316,7 @@ This gives the figures in [`results/public-sets.json`](results/public-sets.json)
 
 Add `--by lang,type` (or either one) to `score --public` to get extra rows per language and per gold type: gold spans, fully hidden, missed (gold spans minus fully hidden), any overlap and the shares, with precision on language rows only. Type rows use the set's own labels (with `lang` when the set has several languages) and are left out, with one line on stderr, when a set's gold has no type; [`results/id-types.json`](results/id-types.json) maps the identifier labels of each set to shared ID-type names.
 
-### Run a tool again
+### Run a tool on a public set
 
 ```bash
 mkdir -p runs
@@ -333,7 +333,7 @@ python -m opamibench run presidio --public tonic-privacybench --data "$DATA" -o 
 python -m opamibench score --public tonic-privacybench --data "$DATA" runs/presidio-tonic-privacybench.jsonl
 ```
 
-Install the tool as in "Run a tool again" above. `--limit 50` runs a quick test on the first 50 documents.
+Install the tool as in [Run a tool again](#run-a-tool-again). `--limit 50` runs a quick test on the first 50 documents.
 
 ### How a set is counted
 
