@@ -172,6 +172,12 @@ def load_pii_trace(folder, set_id):
 
 
 SPY_REVISION = '093be5a0235c9e15bc1c364f10ac48b9563de34c'
+SPY_SHA256 = {  # files of the SPY checkout that prepare_sets reads, at SPY_REVISION
+    'SPY.py': 'dfcaffb309dcd37549e240782cc56ffcc8bad052263533d5b215da0aeabb6032',
+    'data/legal_questions_placeholders.jsonl': 'bb1337d1b289e3da63accc032d614330313fd700612792094a482266fcc389d9',
+    'data/medical_consultations_placeholders.jsonl': '230f508921503c1ec6e352c420d639458d89c6cf658b9f0d8ea75bf014c6e15b',
+}
+PYARROW_MIN = (14, 0, 1)  # CVE-2023-47248
 SPY_SEED = 42
 SPY_FAKER = '40.69.0'
 SPY_HINT = (f'SPY is generated, not downloaded: regenerate with SPY.py at commit {SPY_REVISION}, '
@@ -509,7 +515,7 @@ PUBLIC_SETS = {
         'url': 'https://huggingface.co/datasets/perplexity-ai/PII-TRACE',
         'revision': '1c3eb67bbd43e8571b4433a9d3d76271f9970eb9',
         'access': ('download data/train.parquet at the pinned revision (sha256 ' + PII_TRACE_PARQUET_SHA256 + '), then '
-                   'run `python -m opamibench.prepare_sets pii-trace <train.parquet> <data>/pii-trace` (needs pyarrow) '
+                   'run `python -m opamibench.prepare_sets pii-trace <train.parquet> <data>/pii-trace` (needs pyarrow 14.0.1 or later) '
                    'to write data/train.jsonl'),
         'rule': 'redact',
         'folder': 'pii-trace',

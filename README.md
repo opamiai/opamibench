@@ -232,7 +232,7 @@ The loader reads the 12 `tonic-privacybench/human_annotations/*.jsonl` files, on
 
 ### Download PII-TRACE
 
-No access request is needed. The set is 500 conversations in one parquet file, which the standard library cannot read, so one conversion step is needed (it needs `pyarrow`). A document is one user message: the set scores exact spans per message, and its offsets are relative to that message. 500 conversations give 2,250 documents.
+No access request is needed. The set is 500 conversations in one parquet file, which the standard library cannot read, so one conversion step is needed (it needs `pyarrow` 14.0.1 or later). A document is one user message: the set scores exact spans per message, and its offsets are relative to that message. 500 conversations give 2,250 documents.
 
 ```bash
 huggingface-cli download perplexity-ai/PII-TRACE data/train.parquet --repo-type dataset --revision 1c3eb67bbd43e8571b4433a9d3d76271f9970eb9 --local-dir "$DATA/pii-trace-download"
@@ -240,7 +240,7 @@ sha256sum "$DATA/pii-trace-download/data/train.parquet"   # 1f37039ca2a9c7a93d7b
 python -m opamibench.prepare_sets pii-trace "$DATA/pii-trace-download/data/train.parquet" "$DATA/pii-trace"
 ```
 
-The loader reads `pii-trace/data/train.jsonl` and warns if its sha256 differs from the one we used.
+`prepare_sets` stops without reading the parquet when its sha256 differs from the pinned value. The loader reads `pii-trace/data/train.jsonl` and warns if its sha256 differs from the one we used.
 
 ### Download PIIBench
 
@@ -255,15 +255,16 @@ PIIBench merges ten public datasets and marks each line with its source. The loa
 
 ### Generate SPY
 
-SPY ships text with placeholders and fills them with fake names, emails and numbers when it loads. The result depends on the generator version, so the pinned settings are: revision `093be5a0235c9e15bc1c364f10ac48b9563de34c`, seed `42`, Faker `40.69.0`. You need Git and Python with `faker==40.69.0`, `pandas`, `tqdm` and `datasets`. `prepare_sets` runs SPY's own `SPY.py` functions unchanged; the only addition is that it also seeds Python's `random` module, which `SPY.py` uses to shuffle and never seeds.
+SPY ships text with placeholders and fills them with fake names, emails and numbers when it loads. The result depends on the generator version, so the pinned settings are: revision `093be5a0235c9e15bc1c364f10ac48b9563de34c`, seed `42`, Faker `40.69.0`. You need Git with Git LFS and Python with `faker==40.69.0`, `pandas`, `tqdm` and `datasets`. `prepare_sets` runs SPY's own `SPY.py` functions unchanged; the only addition is that it also seeds Python's `random` module, which `SPY.py` uses to shuffle and never seeds.
 
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/datasets/mks-logic/SPY "$DATA/spy-code"
 git -C "$DATA/spy-code" checkout 093be5a0235c9e15bc1c364f10ac48b9563de34c
+git -C "$DATA/spy-code" lfs pull --include "data/*_placeholders.jsonl"
 python -m opamibench.prepare_sets spy "$DATA/spy-code" 42 "$DATA/spy"
 ```
 
-This writes `spy/legal_questions.jsonl` (4,197 documents) and `spy/medical_consultations.jsonl` (4,491). The loader turns SPY's tokens into text and code-point offsets and warns if a file's sha256 differs from the one we used; the warning names the commit, seed and Faker version to check.
+`prepare_sets` checks the sha256 of `SPY.py` and both placeholder files against the pinned commit and stops without running `SPY.py` when one is missing or different. This writes `spy/legal_questions.jsonl` (4,197 documents) and `spy/medical_consultations.jsonl` (4,491). The loader turns SPY's tokens into text and code-point offsets and warns if a file's sha256 differs from the one we used; the warning names the commit, seed and Faker version to check.
 
 ### Build the PII Arena files
 
