@@ -116,7 +116,7 @@ We also ran Opami Protect on test sets made by other people, with the same count
 - **PII-TRACE:** it hid none of the 222 addresses and missed 78 of 218 phone numbers. Overall it missed 396 of 2,653 labelled details. Its precision is 78.7%, below Presidio (96.4%) and bards.ai EU PII v3 (98.8%).
 - **SPY:** it missed 1,628 of 7,819 phone numbers (79.2% hidden) and 435 of 8,739 names. Only 22.2% of its mask spans fall on labelled details, lower than Presidio (30.7%).
 
-The same counts per language and per ID type, for every system we ran, are in [`results/public-breakdown.json`](results/public-breakdown.json) and on the language and ID-type page at [bench.opami.ai](https://bench.opami.ai). The makers' figures are in [`results/public-reported.json`](results/public-reported.json). Our rows are from `results/public-sets.json`.
+The same counts per language and per ID type, for every system we ran, are in [`results/public-breakdown.json`](results/public-breakdown.json). The makers' figures are in [`results/public-reported.json`](results/public-reported.json). Our rows are from `results/public-sets.json`.
 
 The figures for PII-TRACE and SPY are aggregates only. Our raw outputs for them are kept local. PIIBench is not reported yet.
 
