@@ -317,6 +317,8 @@ This gives the figures in [`results/public-sets.json`](results/public-sets.json)
 
 Add `--by lang,type` (or either one) to `score --public` to get extra rows per language and per gold type: gold spans, fully hidden, missed (gold spans minus fully hidden), any overlap and the shares, with precision on language rows only. Type rows use the set's own labels (with `lang` when the set has several languages) and are left out, with one line on stderr, when a set's gold has no type; [`results/id-types.json`](results/id-types.json) maps the identifier labels of each set to shared ID-type names.
 
+`python -m opamibench export-hf <dir>` writes the results as a figures-only Hugging Face dataset folder (four JSONL files and a card; no model, set text or predictions).
+
 ### Run a tool on a public set
 
 ```bash

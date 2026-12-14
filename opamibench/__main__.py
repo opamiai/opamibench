@@ -3,6 +3,7 @@
   python -m opamibench run <system> -o predictions/<system>.jsonl [--sets ...] [--limit N]
   python -m opamibench score predictions/*.jsonl [--json results.json] [--sets ...] [--lang en]
   python -m opamibench fetch-court [--sets legal128 echr_judgments_120] [--cache DIR]
+  python -m opamibench export-hf <dir>
 
 legal128 and echr_judgments_120 ship without their texts; fetch-court rebuilds them from HUDOC
 into data/hudoc/. Scoring works without them; run needs them.
@@ -261,6 +262,11 @@ def cmd_run(args):
     print(f'wrote {out}' + (f' ({skipped} skipped)' if skipped else ''), file=sys.stderr)
 
 
+def cmd_export_hf(args):
+    from .export_hf import export_hf
+    export_hf(args.dir)
+
+
 def cmd_fetch_court(args):
     raise SystemExit(hudoc.fetch_court(args.sets, Path(args.cache).expanduser()))
 
@@ -320,8 +326,11 @@ def main():
     f.add_argument('--cache', default=str(hudoc.DEFAULT_CACHE),
                    help='folder for the downloaded DOCX files (default .hudoc-cache/ in the repository)')
     f.set_defaults(func=cmd_fetch_court)
+    h = sub.add_parser('export-hf', help='write the results-only Hugging Face dataset folder and card')
+    h.add_argument('dir', help='new or empty folder')
+    h.set_defaults(func=cmd_export_hf)
     args = p.parse_args()
-    if args.cmd != 'fetch-court':
+    if args.cmd not in ('fetch-court', 'export-hf'):
         check_public(sub.choices[args.cmd], args)
     args.func(args)
 
