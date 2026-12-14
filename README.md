@@ -109,6 +109,64 @@ Protegrity-PII, © Protegrity. We ran revision 4a19abe5 on 2 December 2026 under
 
 Types do not count. A phone number masked as an address is hidden. The scorer merges overlapping predictions first, so a tool gains nothing by predicting the same span twice. A document a tool skipped is left out and counted. It is never scored as if the tool had found nothing, and the pooled score of a system with skipped documents is marked partial.
 
+## Other people's benchmarks
+
+We also ran Opami Protect on test sets made by other people, with the same counting rule as above (a detail is hidden when one merged mask span covers it). Both sets here are English only. Where Opami Protect does worst:
+
+- **PII-TRACE:** it hid none of the 222 addresses and missed 78 of 218 phone numbers. Overall it missed 396 of 2,653 labelled details. Its precision is 78.7%, below Presidio (96.4%) and bards.ai EU PII v3 (98.8%).
+- **SPY:** it missed 1,628 of 7,819 phone numbers (79.2% hidden) and 435 of 8,739 names. Only 22.2% of its mask spans fall on labelled details, lower than Presidio (30.7%).
+
+The same counts per language and per ID type, for every system we ran, are in [`results/public-breakdown.json`](results/public-breakdown.json) and on the language and ID-type page at [bench.opami.ai](https://bench.opami.ai). The makers' figures are in [`results/public-reported.json`](results/public-reported.json). Our rows are from `results/public-sets.json`.
+
+The figures for PII-TRACE and SPY are aggregates only. Our raw outputs for them are kept local. PIIBench is not reported yet.
+
+Precision means different things in the two kinds of rows. Ours counts mask spans; the makers' PII-TRACE figure counts characters. Do not compare them across rows. The makers' runs are their own, with their settings, and we did not rerun them.
+
+### PII-TRACE ([Perplexity AI](https://huggingface.co/datasets/perplexity-ai/PII-TRACE), 500 conversations, 2,250 messages)
+
+Our run, 10 and 11 December 2026:
+
+| System | Fully hidden | Missed | Precision (mask spans) | Set's own score | Run by |
+|---|---:|---:|---:|---|---|
+| Opami Protect (protect-v1) | 85.1% | 396 of 2,653 | 78.7% | not computed | our run |
+| GLiNER multi-PII (urchade) | 83.0% | 450 | 24.9% | not computed | our run |
+| bards.ai EU PII v3 | 71.8% | 749 | 98.8% | not computed | our run |
+| Presidio, ORG kept | 65.9% | 905 | 94.2% | not computed | our run |
+| Presidio | 61.9% | 1,011 | 96.4% | not computed | our run |
+| NuNER Zero | 52.3% | 1,265 | 42.4% | not computed | our run |
+
+The makers' run (character precision, and character F1, which is the set's own score), from [their paper](https://arxiv.org/abs/2609.22200). They report no fully hidden or missed counts:
+
+| System | Fully hidden | Missed | Precision (characters) | Set's own score (character F1) | Run by |
+|---|---:|---:|---:|---|---|
+| PII-Tracer (0.6B) | not reported | not reported | 50.7% | 0.629 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| Claude Sonnet 5 | not reported | not reported | 53.6% | 0.567 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| GPT-5.6-sol | not reported | not reported | 55.5% | 0.611 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| Claude Opus 4.8 | not reported | not reported | 50.2% | 0.528 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| GPT-5.4 | not reported | not reported | 46.6% | 0.512 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| OpenAI Privacy Filter (1.5B) | not reported | not reported | 35.8% | 0.492 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| GLiNER-PII (zero-shot) | not reported | not reported | 26.1% | 0.392 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| GLiNER2-PII | not reported | not reported | 21.1% | 0.292 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| OpenMed PII (434M) | not reported | not reported | 14.5% | 0.251 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| OpenMed PII (44M) | not reported | not reported | 13.6% | 0.236 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| Piiranha v1 | not reported | not reported | 16.1% | 0.209 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+| Presidio (rule/NER) | not reported | not reported | 4.5% | 0.086 | [PII-TRACE authors](https://arxiv.org/abs/2609.22200) |
+
+A short note is in [`notes/pii-trace.md`](notes/pii-trace.md).
+
+### SPY ([Savkin, Ionov and Konovalov](https://huggingface.co/datasets/mks-logic/SPY), 8,688 documents)
+
+| System | Fully hidden | Missed | Precision (mask spans) | Set's own score (name F1, legal / medical) | Run by |
+|---|---:|---:|---:|---|---|
+| Opami Protect (protect-v1) | 95.9% | 2,391 of 58,794 | 22.2% | not computed | our run |
+| Presidio | 61.9% | 22,402 | 30.7% | not computed | our run |
+| Presidio, ORG kept | 63.2% | 21,649 | 29.5% | not computed | our run |
+| DeBERTa | not reported | not reported | not reported | 90.2 / 87.8 | [SPY authors](https://aclanthology.org/2025.naacl-srw.23) |
+| Llama-3 | not reported | not reported | not reported | 66.7 / 67.6 | [SPY authors](https://aclanthology.org/2025.naacl-srw.23) |
+| Presidio | not reported | not reported | not reported | 29.2 / 28.2 | [SPY authors](https://aclanthology.org/2025.naacl-srw.23) |
+
+The authors report F1 for other types too (email, username, URL, ID, phone, address) in [their paper](https://aclanthology.org/2025.naacl-srw.23); all of them are in `results/public-reported.json`. They did not run Opami Protect, and our run gives no F1, so the last column cannot be compared across the two kinds of rows.
+
 ## Score the published run yourself
 
 You need Python 3.10 or later. The scorer uses only the standard library.
