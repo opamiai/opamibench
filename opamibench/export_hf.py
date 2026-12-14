@@ -56,8 +56,19 @@ def published_rows(data):
     return rows
 
 
+# Licence text for sets whose maker line in PUBLIC_SETS gives none, as the dataset page states it.
+LICENCE_NOTES = {
+    'redact': 'licence "other" on its dataset page: the REDACT Dataset Terms '
+              '(https://github.com/guneeshvats/REDACT-PII-Benchmark/blob/main/DATASET_TERMS.md); '
+              'access is gated and needs agreeing to those terms',
+    'tonic-privacybench': 'CC BY 4.0 on its dataset page',
+}
+
+
 def card(counts):
-    sets = ''.join(f"- `{k}`: {v['maker']}\n" for k, v in public.PUBLIC_SETS.items() if k != 'piibench')
+    sets = ''.join(f"- `{k}`: {v['maker']}" + (f"; {LICENCE_NOTES[k]}" if k in LICENCE_NOTES else '')
+                   + f" ({v['url']})\n"
+                   for k, v in public.PUBLIC_SETS.items() if k != 'piibench')
     return f"""---
 license: cc-by-4.0
 pretty_name: OpamiBench results

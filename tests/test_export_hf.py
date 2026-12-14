@@ -68,6 +68,16 @@ class ExportHf(unittest.TestCase):
         self.assertIn("task_categories:", card)
         self.assertIn("github.com/opamiai/opamibench", card)
         self.assertIn("No model, no set text, no gold labels and no predictions", card)
+        from opamibench import public
+        exported = {r["set"] for r in rows(self.out / "public_sets.jsonl")}
+        self.assertTrue(exported)
+        for set_id in exported:
+            line = next((l for l in card.splitlines() if l.startswith(f"- `{set_id}`:")), None)
+            self.assertIsNotNone(line, set_id)
+            self.assertIn(public.PUBLIC_SETS[set_id]["url"], line)
+        self.assertIn("REDACT Dataset Terms", card)
+        self.assertIn("gated", card)
+        self.assertIn("CC BY 4.0 on its dataset page", card)
 
     def test_nonempty_dir_stops_with_one_line(self):
         with tempfile.TemporaryDirectory() as d:
