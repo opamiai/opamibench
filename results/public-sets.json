@@ -897,7 +897,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "note": "The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       },
       "nuner": {
@@ -908,7 +908,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "Zero-shot model run with its default label list from systems.json (no labels_by_set entry for this set). The raw output is the exact set of spans this figure was scored from.",
+        "note": "Zero-shot model run with its default label list from systems.json (no labels_by_set entry for this set). The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       },
       "opami-protect": {
@@ -919,7 +919,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "Opami Protect (protect-v1) through the public API, literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from.",
+        "note": "Opami Protect (protect-v1) through the public API, literal mask view: what the mask returned by the API covers. The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       },
       "presidio-org": {
@@ -930,7 +930,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "note": "The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       },
       "presidio": {
@@ -941,7 +941,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "note": "The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       },
       "urchade": {
@@ -952,7 +952,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "Zero-shot model run with its default label list from systems.json (no labels_by_set entry for this set). The raw output is the exact set of spans this figure was scored from.",
+        "note": "Zero-shot model run with its default label list from systems.json (no labels_by_set entry for this set). The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       }
     },
@@ -965,7 +965,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "Opami Protect (protect-v1) through the public API, literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from.",
+        "note": "Opami Protect (protect-v1) through the public API, literal mask view: what the mask returned by the API covers. The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       },
       "presidio-org": {
@@ -976,7 +976,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "note": "The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       },
       "presidio": {
@@ -987,7 +987,7 @@
         "source": "github.com/opamiai/opamibench, results/public-sets.json",
         "rerunnable": true,
         "raw_outputs": "aggregates only; outputs kept local",
-        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "note": "The figure was scored from our raw output, which is kept local and not in the repo.",
         "run_by": "Opami"
       }
     }
