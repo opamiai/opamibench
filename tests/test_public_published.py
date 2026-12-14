@@ -7,9 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = {"fully_hidden", "precision", "precision_kind", "run_date", "source",
-        "rerunnable", "raw_outputs", "note"}
-OPTIONAL = {"known_gap"}
-SET_IDS = {"pii-arena-en", "pii-arena-multi", "redact", "tonic-privacybench"}
+        "rerunnable", "raw_outputs", "note", "run_by"}
+OPTIONAL = {"known_gap", "native"}
+SET_IDS = {"pii-arena-en", "pii-arena-multi", "redact", "tonic-privacybench", "pii-trace", "spy"}
 
 
 def _valid_day(s):
@@ -62,6 +62,9 @@ class PublicSetsTest(unittest.TestCase):
                 if e["precision"] is not None:
                     self.assertTrue(0 <= e["precision"] <= 100)
                     self.assertIn(e["precision_kind"], ("characters", "mask spans"))
+                self.assertTrue(e["run_by"].strip())
+                if "native" in e:
+                    self.assertEqual(set(e["native"]), {"metric", "value", "scorer_url", "scorer_revision"})
                 if "known_gap" in e:
                     self.assertEqual(set(e["known_gap"]), {"points", "cause"})
 
@@ -79,6 +82,8 @@ PARTS = {
     "pii-arena-en": {"nemotron-pii", "ameau01", "kiji-en", "privy", "tonicai", "nym-en", "dialogpii-en"},
     "pii-arena-multi": {"kiji-multi", "nym-multi", "dialogpii-multi", "redact-multi"},
     "redact": {"sample1000"},
+    "pii-trace": {"conversations"},
+    "spy": {"medical_consultations", "legal_questions"},
     "tonic-privacybench": {
         f"{name}{kind}"
         for name in ("daniel_lincoln_financial_group", "isabella_chipotle", "megan_donovan_eli_lilly",
@@ -90,6 +95,8 @@ ROW_ID = {
     "pii-arena-en": re.compile(r"\S+"),
     "pii-arena-multi": re.compile(r"\S+"),
     "redact": re.compile(r"\d{4}"),
+    "pii-trace": re.compile(r"\d+"),
+    "spy": re.compile(r"[1-9]\d*"),
     "tonic-privacybench": re.compile(r"[1-9]\d*"),
 }
 PUBLIC = ROOT / "predictions" / "public"
@@ -101,22 +108,31 @@ class PublicRawOutputsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         results = json.loads((ROOT / "results" / "public-sets.json").read_text())["results"]
+        cls.named_sets = results
         cls.named = {(s, system): e["raw_outputs"]
                      for s, per in results.items() for system, e in per.items()}
 
     def test_part_lists_cover_set_ids(self):
         self.assertEqual(set(PARTS), SET_IDS)
 
+    def test_aggregates_only_sets_have_no_outputs(self):
+        for set_id in ("pii-trace", "spy", "piibench"):
+            self.assertEqual(list((PUBLIC / set_id).glob("*")) if (PUBLIC / set_id).exists() else [], [], set_id)
+        self.assertNotIn("piibench", set(self.named_sets))
+        for (set_id, system), path in self.named.items():
+            if set_id in ("pii-trace", "spy"):
+                self.assertEqual(path, "aggregates only; outputs kept local", (set_id, system))
+
     def test_named_paths_exist(self):
         for (set_id, system), path in self.named.items():
-            if path is None:
+            if path is None or set_id in ("pii-trace", "spy"):
                 continue
             with self.subTest(set=set_id, system=system):
                 self.assertEqual(path, f"predictions/public/{set_id}/{system}.jsonl")
                 self.assertTrue((ROOT / path).is_file(), path)
 
     def test_every_file_is_named(self):
-        named = {p for p in self.named.values() if p}
+        named = {p for (s, _), p in self.named.items() if p and s not in ("pii-trace", "spy")}
         for f in sorted(PUBLIC.rglob("*.jsonl")):
             with self.subTest(file=str(f.relative_to(ROOT))):
                 self.assertIn(f.relative_to(ROOT).as_posix(), named)
@@ -152,6 +168,24 @@ class PublicRawOutputsTest(unittest.TestCase):
                         self.assertEqual(len(span), 2, where)
                         self.assertTrue(all(type(x) is int for x in span), where)
                         self.assertTrue(0 <= span[0] < span[1], where)
+
+
+class PublicReportedTest(unittest.TestCase):
+    def test_shape(self):
+        data = json.loads((ROOT / "results" / "public-reported.json").read_text())
+        self.assertEqual(list(data), ["reported"])
+        from opamibench.public import PUBLIC_SETS
+        for set_id, rows in data["reported"].items():
+            self.assertIn(set_id, PUBLIC_SETS)
+            self.assertNotEqual(set_id, "piibench")
+            self.assertTrue(rows)
+            for r in rows:
+                with self.subTest(set=set_id, row=r):
+                    self.assertEqual(set(r), {"system", "metric", "value", "source_url", "run_by"})
+                    self.assertTrue(r["system"].strip() and r["metric"].strip() and r["run_by"].strip())
+                    self.assertNotEqual(r["run_by"], "Opami")
+                    self.assertIsInstance(r["value"], (int, float))
+                    self.assertTrue(r["source_url"].startswith("https://"), r["source_url"])
 
 
 if __name__ == "__main__":

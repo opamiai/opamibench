@@ -1,0 +1,526 @@
+{
+  "reported": {
+    "pii-trace": [
+      {
+        "system": "Presidio (rule/NER)",
+        "metric": "Character P",
+        "value": 0.045,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Presidio (rule/NER)",
+        "metric": "Character R",
+        "value": 0.762,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Presidio (rule/NER)",
+        "metric": "Character F1",
+        "value": 0.086,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenAI Privacy Filter (1.5B)",
+        "metric": "Character P",
+        "value": 0.358,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenAI Privacy Filter (1.5B)",
+        "metric": "Character R",
+        "value": 0.785,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenAI Privacy Filter (1.5B)",
+        "metric": "Character F1",
+        "value": 0.492,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GLiNER2-PII",
+        "metric": "Character P",
+        "value": 0.211,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GLiNER2-PII",
+        "metric": "Character R",
+        "value": 0.475,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GLiNER2-PII",
+        "metric": "Character F1",
+        "value": 0.292,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GLiNER-PII (zero-shot)",
+        "metric": "Character P",
+        "value": 0.261,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GLiNER-PII (zero-shot)",
+        "metric": "Character R",
+        "value": 0.785,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GLiNER-PII (zero-shot)",
+        "metric": "Character F1",
+        "value": 0.392,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Piiranha v1",
+        "metric": "Character P",
+        "value": 0.161,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Piiranha v1",
+        "metric": "Character R",
+        "value": 0.299,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Piiranha v1",
+        "metric": "Character F1",
+        "value": 0.209,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenMed PII (44M)",
+        "metric": "Character P",
+        "value": 0.136,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenMed PII (44M)",
+        "metric": "Character R",
+        "value": 0.901,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenMed PII (44M)",
+        "metric": "Character F1",
+        "value": 0.236,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenMed PII (434M)",
+        "metric": "Character P",
+        "value": 0.145,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenMed PII (434M)",
+        "metric": "Character R",
+        "value": 0.919,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "OpenMed PII (434M)",
+        "metric": "Character F1",
+        "value": 0.251,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GPT-5.4",
+        "metric": "Character P",
+        "value": 0.466,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GPT-5.4",
+        "metric": "Character R",
+        "value": 0.569,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GPT-5.4",
+        "metric": "Character F1",
+        "value": 0.512,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GPT-5.6-sol",
+        "metric": "Character P",
+        "value": 0.555,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GPT-5.6-sol",
+        "metric": "Character R",
+        "value": 0.679,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "GPT-5.6-sol",
+        "metric": "Character F1",
+        "value": 0.611,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Claude Opus 4.8",
+        "metric": "Character P",
+        "value": 0.502,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Claude Opus 4.8",
+        "metric": "Character R",
+        "value": 0.556,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Claude Opus 4.8",
+        "metric": "Character F1",
+        "value": 0.528,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Claude Sonnet 5",
+        "metric": "Character P",
+        "value": 0.536,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Claude Sonnet 5",
+        "metric": "Character R",
+        "value": 0.602,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "Claude Sonnet 5",
+        "metric": "Character F1",
+        "value": 0.567,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "PII-Tracer (0.6B)",
+        "metric": "Character P",
+        "value": 0.507,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "PII-Tracer (0.6B)",
+        "metric": "Character R",
+        "value": 0.83,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      },
+      {
+        "system": "PII-Tracer (0.6B)",
+        "metric": "Character F1",
+        "value": 0.629,
+        "source_url": "https://arxiv.org/abs/2609.22200",
+        "run_by": "PII-TRACE authors, Perplexity"
+      }
+    ],
+    "spy": [
+      {
+        "system": "Llama-3",
+        "metric": "Name F1 (Legal Questions)",
+        "value": 66.7,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "Name F1 (Legal Questions)",
+        "value": 29.2,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Name F1 (Legal Questions)",
+        "value": 90.2,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Name F1 (Medical Consultations)",
+        "value": 67.6,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "Name F1 (Medical Consultations)",
+        "value": 28.2,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Name F1 (Medical Consultations)",
+        "value": 87.8,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Email F1 (Legal Questions)",
+        "value": 90.1,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "Email F1 (Legal Questions)",
+        "value": 49.3,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Email F1 (Legal Questions)",
+        "value": 95.5,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Email F1 (Medical Consultations)",
+        "value": 91.8,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "Email F1 (Medical Consultations)",
+        "value": 53.4,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Email F1 (Medical Consultations)",
+        "value": 98.5,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Username F1 (Legal Questions)",
+        "value": 62.7,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Username F1 (Legal Questions)",
+        "value": 94.0,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Username F1 (Medical Consultations)",
+        "value": 69.6,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Username F1 (Medical Consultations)",
+        "value": 93.8,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "URL F1 (Legal Questions)",
+        "value": 88.3,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "URL F1 (Legal Questions)",
+        "value": 11.5,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "URL F1 (Legal Questions)",
+        "value": 96.7,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "URL F1 (Medical Consultations)",
+        "value": 87.5,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "URL F1 (Medical Consultations)",
+        "value": 10.2,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "URL F1 (Medical Consultations)",
+        "value": 98.2,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "ID F1 (Legal Questions)",
+        "value": 74.2,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "ID F1 (Legal Questions)",
+        "value": 25.8,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "ID F1 (Legal Questions)",
+        "value": 94.8,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "ID F1 (Medical Consultations)",
+        "value": 82.6,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "ID F1 (Medical Consultations)",
+        "value": 31.2,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "ID F1 (Medical Consultations)",
+        "value": 97.5,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Phone F1 (Legal Questions)",
+        "value": 89.1,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "Phone F1 (Legal Questions)",
+        "value": 45.4,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Phone F1 (Legal Questions)",
+        "value": 92.8,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Phone F1 (Medical Consultations)",
+        "value": 89.9,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Presidio",
+        "metric": "Phone F1 (Medical Consultations)",
+        "value": 47.6,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Phone F1 (Medical Consultations)",
+        "value": 95.0,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Address F1 (Legal Questions)",
+        "value": 87.1,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Address F1 (Legal Questions)",
+        "value": 91.3,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "Llama-3",
+        "metric": "Address F1 (Medical Consultations)",
+        "value": 93.2,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      },
+      {
+        "system": "DeBERTa",
+        "metric": "Address F1 (Medical Consultations)",
+        "value": 92.1,
+        "source_url": "https://aclanthology.org/2025.naacl-srw.23",
+        "run_by": "SPY authors (Savkin, Ionov, Konovalov)"
+      }
+    ]
+  }
+}

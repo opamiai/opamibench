@@ -9,7 +9,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/opami-protect.jsonl",
-        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from."
+        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "aws-bedrock-guardrails": {
         "fully_hidden": 73.0,
@@ -19,7 +20,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": false,
         "raw_outputs": "predictions/public/pii-arena-en/aws-bedrock-guardrails.jsonl",
-        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from."
+        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "aws-comprehend": {
         "fully_hidden": 79.01,
@@ -29,7 +31,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/aws-comprehend.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "google-dlp": {
         "fully_hidden": 78.49,
@@ -39,7 +42,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/google-dlp.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "presidio": {
         "fully_hidden": 63.12,
@@ -49,7 +53,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/presidio.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "openai-privacy-filter": {
         "fully_hidden": 70.38,
@@ -59,7 +64,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/openai-privacy-filter.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "fastino": {
         "fully_hidden": 94.06,
@@ -69,7 +75,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/fastino.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "pplx": {
         "fully_hidden": 87.25,
@@ -79,7 +86,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/pplx.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "nuner": {
         "fully_hidden": 92.44,
@@ -89,7 +97,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/nuner.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "bardsai": {
         "fully_hidden": 83.47,
@@ -99,7 +108,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/bardsai.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "urchade": {
         "fully_hidden": 76.02,
@@ -109,7 +119,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/urchade.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "nvidia-gliner-pii": {
         "fully_hidden": 92.54,
@@ -119,7 +130,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": false,
         "raw_outputs": "predictions/public/pii-arena-en/nvidia-gliner-pii.jsonl",
-        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from."
+        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "knowledgator": {
         "fully_hidden": 75.57,
@@ -129,7 +141,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/knowledgator.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "openmed": {
         "fully_hidden": 72.81,
@@ -139,7 +152,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/openmed.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "superclinical": {
         "fully_hidden": 88.69,
@@ -149,7 +163,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/superclinical.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "protegrity": {
         "fully_hidden": 88.37,
@@ -159,7 +174,8 @@
         "source": "opamibench run on the public set, 3 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/protegrity.jsonl",
-        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "presidio-org": {
         "fully_hidden": 71.36,
@@ -169,7 +185,8 @@
         "source": "opamibench run on the public set, 3 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/presidio-org.jsonl",
-        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "piix-560m": {
         "fully_hidden": 94.44,
@@ -179,7 +196,8 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/piix-560m.jsonl",
-        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "piix-560m-r8": {
         "fully_hidden": 98.49,
@@ -189,7 +207,8 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/piix-560m-r8.jsonl",
-        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "bardsai-v3": {
         "fully_hidden": 86.84,
@@ -199,7 +218,8 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-en/bardsai-v3.jsonl",
-        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. Its model card lists the train splits of Nemotron-PII and privy as training data; this set holds other rows of the same two datasets. The raw output is the exact set of spans this figure was scored from."
+        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. Its model card lists the train splits of Nemotron-PII and privy as training data; this set holds other rows of the same two datasets. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       }
     },
     "pii-arena-multi": {
@@ -211,7 +231,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/opami-protect.jsonl",
-        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from."
+        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "aws-bedrock-guardrails": {
         "fully_hidden": 66.37,
@@ -221,7 +242,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": false,
         "raw_outputs": "predictions/public/pii-arena-multi/aws-bedrock-guardrails.jsonl",
-        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from."
+        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "aws-comprehend": {
         "fully_hidden": 76.71,
@@ -231,7 +253,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/aws-comprehend.jsonl",
-        "note": "Documents outside English and Spanish are marked skipped in the raw output and left out of the figure. The raw output is the exact set of spans this figure was scored from."
+        "note": "Documents outside English and Spanish are marked skipped in the raw output and left out of the figure. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "google-dlp": {
         "fully_hidden": 66.98,
@@ -241,7 +264,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/google-dlp.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "presidio": {
         "fully_hidden": 50.87,
@@ -251,7 +275,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/presidio.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "openai-privacy-filter": {
         "fully_hidden": 61.93,
@@ -261,7 +286,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/openai-privacy-filter.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "fastino": {
         "fully_hidden": 87.06,
@@ -271,7 +297,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/fastino.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "pplx": {
         "fully_hidden": 85.27,
@@ -281,7 +308,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/pplx.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "nuner": {
         "fully_hidden": 87.8,
@@ -291,7 +319,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/nuner.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "bardsai": {
         "fully_hidden": 86.02,
@@ -301,7 +330,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/bardsai.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "urchade": {
         "fully_hidden": 82.96,
@@ -311,7 +341,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/urchade.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "nvidia-gliner-pii": {
         "fully_hidden": 82.85,
@@ -321,7 +352,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": false,
         "raw_outputs": "predictions/public/pii-arena-multi/nvidia-gliner-pii.jsonl",
-        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from."
+        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "knowledgator": {
         "fully_hidden": 66.49,
@@ -331,7 +363,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/knowledgator.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "openmed": {
         "fully_hidden": 57.49,
@@ -341,7 +374,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/openmed.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "superclinical": {
         "fully_hidden": 72.96,
@@ -351,7 +385,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/superclinical.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "protegrity": {
         "fully_hidden": 79.53,
@@ -361,7 +396,8 @@
         "source": "opamibench run on the public set, 3 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/protegrity.jsonl",
-        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "presidio-org": {
         "fully_hidden": 53.74,
@@ -371,7 +407,8 @@
         "source": "opamibench run on the public set, 3 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/presidio-org.jsonl",
-        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "piix-560m": {
         "fully_hidden": 90.19,
@@ -381,7 +418,8 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/piix-560m.jsonl",
-        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "piix-560m-r8": {
         "fully_hidden": 97.49,
@@ -391,7 +429,8 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/piix-560m-r8.jsonl",
-        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "bardsai-v3": {
         "fully_hidden": 74.9,
@@ -401,7 +440,8 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/pii-arena-multi/bardsai-v3.jsonl",
-        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. The raw output is the exact set of spans this figure was scored from."
+        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       }
     },
     "redact": {
@@ -413,7 +453,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/opami-protect.jsonl",
-        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from."
+        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "aws-bedrock-guardrails": {
         "fully_hidden": 61.07,
@@ -423,7 +464,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": false,
         "raw_outputs": "predictions/public/redact/aws-bedrock-guardrails.jsonl",
-        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from."
+        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "aws-comprehend": {
         "fully_hidden": 69.36,
@@ -433,7 +475,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/aws-comprehend.jsonl",
-        "note": "Documents outside English and Spanish are marked skipped in the raw output and left out of the figure. The raw output is the exact set of spans this figure was scored from."
+        "note": "Documents outside English and Spanish are marked skipped in the raw output and left out of the figure. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "google-dlp": {
         "fully_hidden": 68.23,
@@ -443,7 +486,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/google-dlp.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "presidio": {
         "fully_hidden": 49.98,
@@ -453,7 +497,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/presidio.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "openai-privacy-filter": {
         "fully_hidden": 68.3,
@@ -463,7 +508,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/openai-privacy-filter.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "fastino": {
         "fully_hidden": 83.78,
@@ -473,7 +519,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/fastino.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "pplx": {
         "fully_hidden": 85.07,
@@ -483,7 +530,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/pplx.jsonl",
-        "note": "No precision was published for this tool on this set. The raw output is the exact set of spans this figure was scored from."
+        "note": "No precision was published for this tool on this set. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "nuner": {
         "fully_hidden": 59.4,
@@ -493,7 +541,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/nuner.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "bardsai": {
         "fully_hidden": 77.84,
@@ -503,7 +552,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/bardsai.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "urchade": {
         "fully_hidden": 87.2,
@@ -513,7 +563,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/urchade.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "nvidia-gliner-pii": {
         "fully_hidden": 68.42,
@@ -523,7 +574,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": false,
         "raw_outputs": "predictions/public/redact/nvidia-gliner-pii.jsonl",
-        "note": "No precision was published for this tool on this set. No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from."
+        "note": "No precision was published for this tool on this set. No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "knowledgator": {
         "fully_hidden": 57.66,
@@ -533,7 +585,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/knowledgator.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "openmed": {
         "fully_hidden": 44.18,
@@ -543,7 +596,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/openmed.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "superclinical": {
         "fully_hidden": 60.6,
@@ -553,7 +607,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/superclinical.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "protegrity": {
         "fully_hidden": 74.3,
@@ -563,7 +618,8 @@
         "source": "opamibench run on the public set, 3 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/protegrity.jsonl",
-        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "presidio-org": {
         "fully_hidden": 52.51,
@@ -573,7 +629,8 @@
         "source": "opamibench run on the public set, 3 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/presidio-org.jsonl",
-        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "piix-560m": {
         "fully_hidden": 87.21,
@@ -583,7 +640,8 @@
         "source": "opamibench run on the public set, 5 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/piix-560m.jsonl",
-        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. Made with the `piix` adapter in this repository on 5 December 2026, so it reproduces with that adapter. The raw output is the exact set of spans this figure was scored from."
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. Made with the `piix` adapter in this repository on 5 December 2026, so it reproduces with that adapter. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "piix-560m-r8": {
         "fully_hidden": 96.79,
@@ -593,7 +651,8 @@
         "source": "opamibench run on the public set, 5 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/piix-560m-r8.jsonl",
-        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. Made with the `piix` adapter in this repository on 5 December 2026, so it reproduces with that adapter. The raw output is the exact set of spans this figure was scored from."
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. Made with the `piix` adapter in this repository on 5 December 2026, so it reproduces with that adapter. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "bardsai-v3": {
         "fully_hidden": 70.62,
@@ -603,7 +662,8 @@
         "source": "opamibench run on the public set, 5 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/redact/bardsai-v3.jsonl",
-        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own word-level decoder, not the pii_detector.py in its repository. Made with the `bards_word` adapter in this repository on 5 December 2026. Its OpamiBench, PII Arena and Tonic outputs came from an earlier version of that decoder, which joined neighbouring words a little more often, so those do not reproduce exactly with the adapter; this REDACT output does. The raw output is the exact set of spans this figure was scored from."
+        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own word-level decoder, not the pii_detector.py in its repository. Made with the `bards_word` adapter in this repository on 5 December 2026. Its OpamiBench, PII Arena and Tonic outputs came from an earlier version of that decoder, which joined neighbouring words a little more often, so those do not reproduce exactly with the adapter; this REDACT output does. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       }
     },
     "tonic-privacybench": {
@@ -615,7 +675,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/opami-protect.jsonl",
-        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from."
+        "note": "Opami Protect (protect-v1), literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "aws-bedrock-guardrails": {
         "fully_hidden": 72.27,
@@ -625,7 +686,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": false,
         "raw_outputs": "predictions/public/tonic-privacybench/aws-bedrock-guardrails.jsonl",
-        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from."
+        "note": "Needs a guardrail in the caller's own AWS account, so no adapter is shipped. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "aws-comprehend": {
         "fully_hidden": 74.15,
@@ -635,7 +697,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/aws-comprehend.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "google-dlp": {
         "fully_hidden": 78.92,
@@ -645,7 +708,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/google-dlp.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "presidio": {
         "fully_hidden": 70.68,
@@ -655,7 +719,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/presidio.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "openai-privacy-filter": {
         "fully_hidden": 66.93,
@@ -665,7 +730,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/openai-privacy-filter.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "fastino": {
         "fully_hidden": 96.47,
@@ -675,7 +741,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/fastino.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "pplx": {
         "fully_hidden": 76.23,
@@ -685,7 +752,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/pplx.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "nuner": {
         "fully_hidden": 70.66,
@@ -695,7 +763,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/nuner.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "bardsai": {
         "fully_hidden": 81.51,
@@ -705,7 +774,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/bardsai.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "urchade": {
         "fully_hidden": 50.03,
@@ -715,7 +785,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/urchade.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "nvidia-gliner-pii": {
         "fully_hidden": 90.35,
@@ -725,7 +796,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": false,
         "raw_outputs": "predictions/public/tonic-privacybench/nvidia-gliner-pii.jsonl",
-        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from."
+        "note": "No adapter in this repository, so it cannot be run again from here. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "knowledgator": {
         "fully_hidden": 60.3,
@@ -735,7 +807,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/knowledgator.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "openmed": {
         "fully_hidden": 63.55,
@@ -745,7 +818,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/openmed.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "superclinical": {
         "fully_hidden": 75.97,
@@ -755,7 +829,8 @@
         "source": "bench.opami.ai, opami.ai/benchmark and the whitepaper",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/superclinical.jsonl",
-        "note": "The raw output is the exact set of spans this figure was scored from."
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "protegrity": {
         "fully_hidden": 81.6,
@@ -765,7 +840,8 @@
         "source": "opamibench run on the public set, 3 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/protegrity.jsonl",
-        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+        "note": "Protegrity-PII, © Protegrity, revision 4a19abe5, run under its licence (non-commercial, benchmarking allowed with this credit). It reads 7 languages; it was run on every document, as on OpamiBench. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "presidio-org": {
         "fully_hidden": 85.52,
@@ -775,7 +851,8 @@
         "source": "opamibench run on the public set, 3 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/presidio-org.jsonl",
-        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from."
+        "note": "Presidio with spaCy's ORG label kept (org_on), same settings as on OpamiBench. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "piix-560m": {
         "fully_hidden": 97.14,
@@ -785,7 +862,8 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/piix-560m.jsonl",
-        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its default setting (recall=0). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "piix-560m-r8": {
         "fully_hidden": 98.95,
@@ -795,7 +873,8 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/piix-560m-r8.jsonl",
-        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from."
+        "note": "PIIX-560m, Tracer, revision 1143d24d, Apache 2.0, at its most cautious setting (recall=8). Run through our own wrapper of the model weights, without Tracer's regex layer for card numbers, IBANs and API keys, so structured identifiers may score a little low. Training data unknown: the makers do not publish it, so we cannot rule out that it saw data close to this set. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       },
       "bardsai-v3": {
         "fully_hidden": 77.13,
@@ -805,7 +884,111 @@
         "source": "opamibench run on the public set, 4 December 2026",
         "rerunnable": true,
         "raw_outputs": "predictions/public/tonic-privacybench/bardsai-v3.jsonl",
-        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. The raw output is the exact set of spans this figure was scored from."
+        "note": "bards.ai EU PII v3, revision 091984b5, Apache 2.0. Run through our own version of the word-level decoder on its model card. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      }
+    },
+    "pii-trace": {
+      "bardsai": {
+        "fully_hidden": 71.77,
+        "precision": 98.75,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-10",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      },
+      "nuner": {
+        "fully_hidden": 52.32,
+        "precision": 42.4,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-10",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "Zero-shot model run with its default label list from systems.json (no labels_by_set entry for this set). The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      },
+      "opami-protect": {
+        "fully_hidden": 85.07,
+        "precision": 78.7,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-11",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "Opami Protect (protect-v1) through the public API, literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      },
+      "presidio-org": {
+        "fully_hidden": 65.89,
+        "precision": 94.22,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-10",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      },
+      "presidio": {
+        "fully_hidden": 61.89,
+        "precision": 96.38,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-10",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      },
+      "urchade": {
+        "fully_hidden": 83.04,
+        "precision": 24.86,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-10",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "Zero-shot model run with its default label list from systems.json (no labels_by_set entry for this set). The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      }
+    },
+    "spy": {
+      "opami-protect": {
+        "fully_hidden": 95.93,
+        "precision": 22.24,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-11",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "Opami Protect (protect-v1) through the public API, literal mask view: what the mask returned by the API covers. The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      },
+      "presidio-org": {
+        "fully_hidden": 63.18,
+        "precision": 29.47,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-10",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
+      },
+      "presidio": {
+        "fully_hidden": 61.9,
+        "precision": 30.71,
+        "precision_kind": "mask spans",
+        "run_date": "2026-12-10",
+        "source": "github.com/opamiai/opamibench, results/public-sets.json",
+        "rerunnable": true,
+        "raw_outputs": "aggregates only; outputs kept local",
+        "note": "The raw output is the exact set of spans this figure was scored from.",
+        "run_by": "Opami"
       }
     }
   }
