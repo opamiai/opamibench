@@ -1,6 +1,6 @@
 # PII-TRACE: Opami Protect and the tools we ran
 
-We used the 500 conversations the makers released (2,250 user messages). The paper's full test split is not public, so the makers' own figures below come from their run on that larger split and our figures come from the released 500. The two are not the same data.
+We used the 500 conversations the makers released (2,250 user messages). The paper's full test split is not public, so our figures may not be on the same documents as the makers' figures.
 
 Our run, 10 and 11 December 2026, mask-span counting as in the README. Opami Protect hid 85.1% of the labelled details and missed 396 of 2,653. It hid none of the 222 addresses and missed 78 of 218 phone numbers. Its precision is 78.7%.
 
