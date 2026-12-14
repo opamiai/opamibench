@@ -8,7 +8,7 @@ Our run, 10 and 11 December 2026, mask-span counting as in the README. Opami Pro
 |---|---:|---:|---:|---|---|
 | Opami Protect (protect-v1) | 85.1% | 396 of 2,653 | 78.7% | not computed | our run |
 | GLiNER multi-PII (urchade) | 83.0% | 450 | 24.9% | not computed | our run |
-| bards.ai EU PII v3 | 71.8% | 749 | 98.8% | not computed | our run |
+| bards.ai EU PII v1 | 71.8% | 749 | 98.8% | not computed | our run |
 | Presidio, ORG kept | 65.9% | 905 | 94.2% | not computed | our run |
 | Presidio | 61.9% | 1,011 | 96.4% | not computed | our run |
 | NuNER Zero | 52.3% | 1,265 | 42.4% | not computed | our run |

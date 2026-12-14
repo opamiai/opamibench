@@ -113,7 +113,7 @@ Types do not count. A phone number masked as an address is hidden. The scorer me
 
 We also ran Opami Protect on test sets made by other people, with the same counting rule as above (a detail is hidden when one merged mask span covers it). Both sets here are English only. Where Opami Protect does worst:
 
-- **PII-TRACE:** it hid none of the 222 addresses and missed 78 of 218 phone numbers. Overall it missed 396 of 2,653 labelled details. Its precision is 78.7%, below Presidio (96.4%) and bards.ai EU PII v3 (98.8%).
+- **PII-TRACE:** it hid none of the 222 addresses and missed 78 of 218 phone numbers. Overall it missed 396 of 2,653 labelled details. Its precision is 78.7%, below Presidio (96.4%) and bards.ai EU PII v1 (98.8%).
 - **SPY:** it missed 1,628 of 7,819 phone numbers (79.2% hidden) and 435 of 8,739 names. Only 22.2% of its mask spans fall on labelled details, lower than Presidio (30.7%).
 
 The same counts per language and per ID type, for every system we ran, are in [`results/public-breakdown.json`](results/public-breakdown.json). The makers' figures are in [`results/public-reported.json`](results/public-reported.json). Our rows are from `results/public-sets.json`.
@@ -130,7 +130,7 @@ Our run, 10 and 11 December 2026:
 |---|---:|---:|---:|---|---|
 | Opami Protect (protect-v1) | 85.1% | 396 of 2,653 | 78.7% | not computed | our run |
 | GLiNER multi-PII (urchade) | 83.0% | 450 | 24.9% | not computed | our run |
-| bards.ai EU PII v3 | 71.8% | 749 | 98.8% | not computed | our run |
+| bards.ai EU PII v1 | 71.8% | 749 | 98.8% | not computed | our run |
 | Presidio, ORG kept | 65.9% | 905 | 94.2% | not computed | our run |
 | Presidio | 61.9% | 1,011 | 96.4% | not computed | our run |
 | NuNER Zero | 52.3% | 1,265 | 42.4% | not computed | our run |
